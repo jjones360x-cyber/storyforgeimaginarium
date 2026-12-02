@@ -1,0 +1,257 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beyond the Uncanny Valley: Stop Judging the Tool. Start Judging the Work. | Storyforge Imaginarium</title><meta name="description" content="Jeff Jones on AI labels in Photoshop, blind tests for synthetic media, and what an Idaho film festival taught him about judging AI-first films."><link rel="canonical" href="https://storyforgeimaginarium.com/ai-showrunner-directors-brief/beyond-the-uncanny-valley-ai-first-filmmaking/"><meta property="og:type" content="article"><meta property="og:title" content="Beyond the Uncanny Valley: Stop Judging the Tool. Start Judging the Work."><meta property="og:url" content="https://storyforgeimaginarium.com/ai-showrunner-directors-brief/beyond-the-uncanny-valley-ai-first-filmmaking/"><meta property="og:description" content="Jeff Jones on AI labels in Photoshop, blind tests for synthetic media, and what an Idaho film festival taught him about judging AI-first films."><meta property="og:image" content="https://storyforgeimaginarium.com/assets/beyond-uncanny-valley-first-contact.webp"><meta name="twitter:card" content="summary_large_image"><style>
+/* Base Styles */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #111111;
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 1200px;
+    margin: auto;
+    padding: 0 15px 40px 15px;
+    line-height: 1.6;
+}
+
+h1 {
+    color: #f5b400;
+    font-size: 44px;
+    margin-bottom: 10px;
+    line-height: 1.2;
+}
+
+h2 {
+    color: #ffffff;
+    font-size: 32px;
+    margin-top: 40px;
+    margin-bottom: 15px;
+}
+
+h3 {
+    color: #f5b400;
+    font-size: 20px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+.hero {
+    background: #1a1a1a;
+    padding: 35px;
+    border: 1px solid #333333;
+    border-radius: 8px;
+    margin-bottom: 40px;
+}
+
+.hero h2 {
+    margin-top: 0;
+    color: #f5b400;
+    font-size: 34px;
+}
+
+.cta {
+    background: #f5b400;
+    color: #000000;
+    display: inline-block;
+    padding: 16px 30px;
+    font-weight: bold;
+    font-size: 18px;
+    text-decoration: none;
+    border-radius: 4px;
+    margin-top: 20px;
+    transition: background 0.2s ease;
+}
+
+.cta:hover {
+    background: #e0a500;
+}
+
+/* Updated Navigation Styling */
+.nav {
+    background: #1a1a1a;
+    padding: 15px 20px;
+    border: 1px solid #333333;
+    border-radius: 6px;
+    margin-bottom: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px 25px;
+    align-items: center;
+}
+
+.nav a {
+    color: #f5b400;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.nav a:hover {
+    text-decoration: underline;
+}
+
+.nav a.active {
+    color: #ffffff;
+    border-bottom: 2px solid #f5b400;
+}
+
+.nav a.login-btn {
+    background: #f5b400;
+    color: #000;
+    padding: 6px 14px;
+    border-radius: 4px;
+    margin-left: auto;
+}
+
+.nav a.login-btn:hover {
+    background: #e0a500;
+    text-decoration: none;
+}
+
+/* Responsive 16:9 Video Wrapper */
+.video {
+    margin-bottom: 50px;
+}
+
+.video-container {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+    height: 0;
+    overflow: hidden;
+    background: #000;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.header-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 20px;
+}
+
+ul {
+    margin-bottom: 30px;
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 12px;
+}
+
+.section {
+    margin-top: 50px;
+}
+
+hr {
+    margin: 40px 0;
+    border: 0;
+    border-top: 1px solid #333333;
+}
+
+a {
+    color: #f5b400;
+}
+
+a.affiliate-link {
+    color: #ffffff;
+    text-decoration: underline;
+    font-weight: bold;
+}
+
+a.affiliate-link:hover {
+    color: #f5b400;
+}
+
+.phone-highlight {
+    color: #f5b400;
+    font-weight: bold;
+}
+
+/* Primary navigation and portfolio footer */
+.nav { gap:12px 24px; }
+.nav .nav-cta { margin-left:auto; }
+.site-footer { margin-top:48px; padding:28px 24px; background:#1a1a1a; border:1px solid #333; border-radius:6px; }
+.site-footer h2 { font-size:20px; margin:0 0 14px; color:#f5b400; }
+.footer-links { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.footer-links a, .footer-links span { color:#f5b400; font-weight:bold; text-decoration:none; }
+.footer-links a:hover, .footer-links a[aria-current="page"] { text-decoration:underline; }
+.portfolio-link { color:#f5b400; font-weight:bold; }
+@media(max-width:600px) {
+ .nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 14px; padding:16px; }
+ .nav a { font-size:15px; width:fit-content; }
+ .nav a.login-btn { margin-left:0; }
+ .nav .nav-cta { margin-left:0; }
+ .footer-links { flex-direction:column; align-items:flex-start; }
+}
+
+
+main{max-width:850px;margin:0 auto} .eyebrow{color:#f5b400;font-weight:bold;letter-spacing:.08em;text-transform:uppercase} .article-card{padding:24px;border:1px solid #444;border-radius:8px;margin:20px 0;background:#1a1a1a} .article-card h2{margin-top:0;font-size:26px}.article-card-image{width:min(100%,420px);max-height:540px;object-fit:contain;display:block;margin:14px auto;border:1px solid #8b743c;border-radius:6px;background:#0b0b0b} @media(max-width:600px){h1{font-size:32px}.hero{padding:22px}h2{font-size:26px}}
+.masthead{width:100%;height:auto;display:block;margin:24px 0}.intro{font-size:1.2rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}.portrait{width:100%;max-height:540px;object-fit:cover;object-position:50% 15%;border:1px solid #8b743c}.byline{color:#ccc}main{max-width:920px} .stat{font-size:2rem;color:#f5b400} @media(max-width:600px){.masthead{margin:16px 0}.portrait{max-height:350px}}.atlas-hero{display:block;width:100%;height:auto;border-radius:6px;margin:24px 0}.atlas{margin:24px 0 30px;padding:clamp(14px,4vw,24px);background:#121e2b;border:1px solid #425063;border-radius:8px}.atlas h3{margin:0 0 6px;font-size:clamp(19px,4vw,25px);color:#f6edd8}.atlas svg{display:block;width:min(100%,580px);height:auto;margin:auto}.atlas figcaption{font-size:14px;color:#d9dce5;line-height:1.5}.atlas figcaption a{color:#f8cd79}main article>h2{margin:36px 0 10px}.uncanny-hero,.uncanny-pair figure{margin:20px 0}.uncanny-hero img,.uncanny-pair img{display:block;max-width:100%;width:100%;height:auto;border:1px solid #4b4332;border-radius:6px}.uncanny-hero figcaption,.uncanny-pair figcaption{font-size:14px;color:#ddd;margin-top:8px}.uncanny-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.uncanny-pair img{max-height:435px;object-fit:contain;background:#141414}@media(max-width:650px){.uncanny-pair{grid-template-columns:1fr;gap:4px}}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Beyond the Uncanny Valley: Stop Judging the Tool. Start Judging the Work.","description":"Jeff Jones on AI labels in Photoshop, blind tests for synthetic media, and what an Idaho film festival taught him about judging AI-first films.","image":"https://storyforgeimaginarium.com/assets/beyond-uncanny-valley-first-contact.webp","datePublished":"2026-12-02","mainEntityOfPage":"https://storyforgeimaginarium.com/ai-showrunner-directors-brief/beyond-the-uncanny-valley-ai-first-filmmaking/","author":{"@type":"Person","name":"Jeff Jones","url":"https://storyforgeimaginarium.com/team/"}}</script></head><body><a href="/"><img class="header-img" src="/StoryforgeImaginarium-Header.jpg" alt="Storyforge Imaginarium"></a><nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/ai-showrunner-directors-brief/" class="active">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/client-login.html" class="login-btn">LOGIN</a></nav><main><article>
+<p class="eyebrow">The AI Showrunner · The craft of AI-first filmmaking</p>
+<h1>Beyond the Uncanny Valley: Stop Judging the Tool. Start Judging the Work.</h1>
+<p class="intro">A retouched photograph can get an AI label. A generated song can pass for a recording. And a film can get booed for the tool you used before anyone tells you whether the joke landed.</p>
+<p class="byline"><time datetime="2026-12-03">December 3, 2026</time> · By <a href="/team/">Jeff Jones</a>, Founder and AI Film Director, Storyforge Imaginarium</p>
+<figure class="uncanny-hero"><img src="/assets/beyond-uncanny-valley-first-contact.webp" width="1672" height="941" fetchpriority="high" alt="Concept hardcover of Beyond the Uncanny Valley showing Jeff Jones as an astronaut touching a holographic hand, in front of a curved editing monitor"><figcaption>Cover concept for <em>Beyond the Uncanny Valley: The AI-First Filmmaker’s Playbook</em>, a book in development. The desk and trophy are part of the illustration.</figcaption></figure>
+<h2>What an AI label actually tells you</h2>
+<p>As a photographer whose work has earned multiple first-place ribbons in Idaho competition, I care about the difference between capturing a moment and inventing one. <a href="https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/">Meta acknowledged</a> that even minor AI retouching sometimes triggered “Made with AI.” It changed the wording to “AI info” and said detected AI edits would move to the post menu while detected AI generation would still get a visible label. <a href="https://helpx.adobe.com/photoshop/desktop/save-and-export/metadata-content-credentials/use-content-credentials.html">Photoshop can attach editing history</a>; that doesn’t mean every Photoshop export or every digital photograph is AI-generated. Changing the exposure is not the same as adding someone who wasn’t there.</p>
+<h2>“AI, go away” isn’t a craft note</h2>
+<p>At Boise’s Egyptian Theatre, I heard boos and recall someone shouting “AI, go away!” during the Idaho 48-hour screening. I can’t speak for the room, but I know what went into <em>Operation Dumpster Thunder</em>: location and drone footage, a 360 camera, generated cats, and a 5:56 cut that had to work as a comedy. Tell me the setup took too long or the cats’ voices didn’t match. I can fix that. Dismissing the film because of how some shots were made gives me nothing to work with. <a href="/ai-showrunner-directors-brief/idaho-48-hour-film-festival-ai-hybrid-filmmaking/">Read my festival account and watch the short.</a></p>
+<div class="uncanny-pair">
+<figure><a href="/assets/ai-music-can-you-tell-meme.webp"><img src="/assets/ai-music-can-you-tell-meme.webp" loading="lazy" alt="Headphones and audio waveforms with the meme text: I absolutely despise AI music. How can I tell if it’s AI or not?"></a><figcaption>An original Storyforge meme, adapted from a comment that stopped me scrolling.</figcaption></figure>
+<figure><a href="/ai-showrunner-directors-brief/idaho-48-hour-film-festival-ai-hybrid-filmmaking/"><img src="/assets/operation-dumpster-thunder-ai-go-away.jpg" loading="lazy" alt="Operation Dumpster Thunder illustration with an audience member shouting AI, go away!"></a><figcaption>My recollection of the Idaho 48-hour screening, illustrated.</figcaption></figure>
+</div>
+<h2>Could you tell in a blind test?</h2>
+<p><strong>Faces:</strong> In a <a href="https://doi.org/10.1073/pnas.2120481119">PNAS experiment</a>, participants identified real versus synthesized faces with <strong>48.2% accuracy</strong>. <strong>Music:</strong> In a <a href="https://newsroom-deezer.com/2025/11/deezer-ipsos-survey-ai-music/">Deezer-commissioned Ipsos test</a>, <strong>97%</strong> didn’t correctly distinguish two generated tracks from one human-made track. <strong>Video:</strong> A <a href="https://doi.org/10.1145/3729417">2025 study</a> found <strong>50.7% accuracy</strong> on its video-only stimuli. These tests aren’t interchangeable, and none proves all generated work is undetectable. They do make me less confident in “I can always tell.”</p>
+<h2>The people learning the workflow have the advantage</h2>
+<p>In a <a href="https://authorsguild.org/news/ai-survey-90-percent-of-writers-believe-authors-should-be-compensated-for-ai-training-use/">2023 Authors Guild survey</a>, <strong>23%</strong> of respondents reported using generative AI in their writing process. That’s evidence of adoption, not proof most authors use it or that critics aren’t working writers. I’m considering <a href="https://chapter.pub/">Chapter AI</a> for my own book because I want help keeping track of a long manuscript, not a tool that rewrites the line I fought to keep. <a href="https://authorsguild.org/resource/ai-best-practices-for-publishers/">Disclosure and permission</a> still matter.</p>
+<p>The same distinction applies on set. Netflix said AI-powered tools helped finish a building-collapse sequence in <em>The Eternaut</em> <a href="https://s22.q4cdn.com/959853165/files/doc_financials/2025/q2/Netflix-Inc-_Earnings-Call_Transcript.pdf#page=12">10 times faster than it estimated a traditional workflow would take</a>. That’s one sequence, not a forecast for a whole movie. But it’s why I’m building an AI-first production workflow at Storyforge: keep the camera when the performance needs it, generate what we couldn’t otherwise afford to shoot, and judge both in the edit. The advantage goes to filmmakers who learn what each tool can do and still know when a scene isn’t working.</p>
+</article><section class="article-card"><h2>Let’s put your next story in motion.</h2><p>Bring your synopsis, track, or creative brief. We’ll define the deliverables, fee, review milestones, and production schedule before work begins.</p><a class="cta" href="https://calendly.com/jeffjones15/storyforge-discovery-call" target="_blank" rel="noopener noreferrer">Book a Free 30-Minute Discovery Call</a></section>
+
+<section class="article-card" id="newsletter-signup" style="margin-top:40px;">
+  <h2>Get the AI Showrunner Brief</h2>
+  <p>New articles on AI filmmaking, book-to-screen, and production. No spam — just the brief when something new goes up.</p>
+  <form id="showrunner-form" action="https://script.google.com/macros/s/AKfycbwWPgjKTvuPxzhKf1jjOMKLJy9PMpo_Y6P7N-t-Lga-lXOGoNPNgK64guMdxraTfkCyXw/exec" method="POST" style="display:grid;gap:12px;max-width:480px;">
+    <input type="text" name="name" placeholder="Your name" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <input type="email" name="email" placeholder="Email address" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <input type="text" name="company" placeholder="Company (optional)" style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <select name="howHeard" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+      <option value="" disabled selected>How did you hear about us?</option>
+      <option value="LinkedIn">LinkedIn</option>
+      <option value="YouTube">YouTube</option>
+      <option value="Facebook">Facebook</option>
+      <option value="X">X</option>
+      <option value="Other">Other website</option>
+    </select>
+    <input type="text" name="sourceDetails" placeholder="If other, which website?" style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <button type="submit" class="cta" style="margin-top:8px;border:none;cursor:pointer;">Subscribe</button>
+  </form>
+  <p id="form-message" style="display:none;margin-top:12px;color:#f5b400;"></p>
+</section>
+<script>
+document.getElementById('showrunner-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const msg = document.getElementById('form-message');
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: data });
+    msg.textContent = 'Thanks — you’re on the list!';
+    msg.style.display = 'block';
+    form.reset();
+  } catch (err) {
+    msg.textContent = 'Something went wrong. Please try again or email Studio@StoryforgeImaginarium.com';
+    msg.style.display = 'block';
+  }
+});
+</script>
+</main><footer class="site-footer"><p>Storyforge Imaginarium · Hollywood Quality. Silicon Valley Speed.</p><nav class="footer-links" aria-label="Footer"><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a> <a href="/team/">Meet the Team</a> <a href="/production-roster/">Apply to the Guild</a> <a href="https://calendly.com/jeffjones15/storyforge-discovery-call" target="_blank" rel="noopener noreferrer">Schedule a Discovery Call</a> <span>Studio Phone: <a class="phone-highlight" href="tel:+12088077789">(208) 807-7789</a></span> <a href="/client-login.html">LOGIN</a></nav></footer></body></html>
