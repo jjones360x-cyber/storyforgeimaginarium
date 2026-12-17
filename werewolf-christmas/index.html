@@ -1,0 +1,170 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Werewolf Christmas • North Pole Siege</title>
+<meta name="description" content="Play Werewolf Christmas: North Pole Siege free. Defend the Gigafactory with Iron Santa and Jingle."><meta property="og:image" content="https://storyforgeimaginarium.com/werewolf-christmas/factory.webp"><style>
+*{box-sizing:border-box}body{margin:auto;background:radial-gradient(ellipse at top,#163949,#04101c 70%);color:#edfaff;font:15px system-ui;max-width:740px;padding:12px;min-height:100vh}header,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}small,summary{color:#89e5df;letter-spacing:2px;font:bold 11px monospace}h1{font:900 clamp(21px,5vw,35px) Georgia;margin:5px 0 10px}button,a{background:#17364a;color:white;border:1px solid #508194;border-radius:9px;padding:12px 8px;font:bold 14px system-ui;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55}button:first-child,#go{background:#fac067;color:#201c19;border-color:#fedda8}#actions button{flex:1;min-height:52px}#field{position:relative;overflow:hidden;border-radius:12px;border:1px solid #418091;background:#071728}canvas{display:block;width:100%;touch-action:none}#panel{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;padding:6%;background:#031020a8}#panel>div{background:#061929ef;border:1px solid #77b8c6;padding:18px;border-radius:14px;max-width:410px}h2{font: bold 26px Georgia;margin:8px 0}p{line-height:1.5;margin:8px 0 16px}#hud{font:bold clamp(11px,2.5vw,15px) monospace;padding:10px 1px;color:#ffcf83}#radio{margin:9px 0;min-height:38px;color:#a4e3e0}details{margin-top:20px;padding:12px;background:#0d2233}summary{cursor:pointer}input{max-width:100%}label{display:block;margin:12px 0}#pip{position:absolute;right:2%;top:2%;width:27%;border:2px solid #8af2e6;border-radius:6px;pointer-events:none}#movie{position:fixed;inset:0;background:black;z-index:4}#clip{width:100%;height:100%;object-fit:contain}#skip{position:absolute;top:18px;right:18px}[hidden]{display:none!important}
+
+#panel{padding:8px;background:linear-gradient(0deg,#030e1af5,#06192a40),url(factory.webp) center/cover;align-content:end;overflow:auto}
+#panel>div{padding:13px;background:#051523e8}
+#panel p{font-size:clamp(12px,3.4vw,15px);margin:6px 0 10px}
+#panel h2{font-size:clamp(19px,5vw,28px);margin:4px}
+#go{padding:12px 32px}
+#hud{white-space:pre-line;line-height:1.55;text-align:center}
+#pause{min-width:65px}
+#actions button{touch-action:manipulation}
+footer{border-top:1px solid #2a4656;padding:16px 0;color:#a5bcca;font-size:13px}
+footer a{display:inline-block;margin:8px 0}
+#radio{font-size:14px}
+@media(max-width:350px){#panel>div{padding:6px}#panel p{line-height:1.2}}
+@media(max-height:500px) and (orientation:landscape){body{max-width:none;display:grid;grid-template-columns:min(60vw,112svh) 1fr;gap:5px}#field{grid-row:1/5}header,#hud,#actions,#radio{grid-column:2}footer{grid-column:1/3}h1{font-size:16px}button{font-size:12px;padding:6px}#panel>div{padding:6px}}
+</style>
+<header><div><small>STORYFORGE  /  ARCADE  01</small><h1>Werewolf Christmas</h1></div><button id=pause>Pause</button></header>
+<div id=field><canvas id=map width=720 height=600></canvas><video id=pip playsinline muted hidden></video><div id=panel><div><small id=chapter></small><h2 id=title></h2><p id=brief></p><button id=go></button></div></div></div>
+<div id=hud></div><div id=actions class=row></div><div id=radio aria-live=polite></div>
+<footer><small>FREE FILM PREMIERE · CHRISTMAS EVE 2026</small><p>North Pole Siege • Drag to move or use WASD. Buttons run left to right on keys 1, 2 and 3. Tap a cocoa cup to move toward it and recover 30 HP.</p><a href="/">Storyforge Imaginarium ↗</a></footer><details hidden id=studio><summary>FILM ASSETS · LOCAL PREVIEW</summary><p>Choose your own images or MP4 clips before starting. Files stay in this tab. Use 6:5 maps with clear space in the middle. Cutscenes play between levels. Elf video is muted during play so you can use burned-in captions.</p></details>
+<div id=movie hidden><video id=clip playsinline controls></video><button id=skip>Skip ›</button></div>
+<script>
+const $=id=>document.getElementById(id),c=$('map'),g=c.getContext('2d'),A={},P=$('pip'),V=$('clip'),D=Math.hypot;
+for(const [k,name] of Object.entries({yard:'Exterior aerial',floor:'Factory interior',roof:'Rooftop arena',wolf:'Lycan PNG',santa:'Iron Santa PNG',boss:'Abominable PNG',hammer:'Jingle PNG',elf:'Elf reaction',cut2:'Breach scene',cut3:'Boss reveal',cut4:'Ending'})){
+let l=document.createElement('label'),i=document.createElement('input'),vid=k==='elf'||k.startsWith('cut');l.textContent=name+' ';i.type='file';i.accept=vid?'video/*':'image/*';l.append(i);$('studio').append(l);i.onchange=()=>{if(!i.files[0])return;let u=URL.createObjectURL(i.files[0]);if(vid)A[k]=u;else{let a=new Image();a.onload=()=>A[k]=a;a.src=u}}}
+let n,running=false,t,hp,mobs,shots,ammo,stock,sent,mode,charge,spawn,remaining,hero,boss,guard,wait,hit,jingle,keys={},audio,prev=0,truck,cycle,goal,phase;
+const center={x:360,y:300},dist=(a,b)=>D(a.x-b.x,a.y-b.y),clamp=(v,m,M)=>Math.max(m,Math.min(v,M));
+function tone(f){if(!audio)return;let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=f;v.gain.value=.05;v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.15);o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.16)}
+function say(s,video=false){$('radio').textContent='BRIMBLE  /  '+s;if(video&&A.elf){P.src=A.elf;P.hidden=false;P.play().catch(()=>P.hidden=true);P.onended=()=>P.hidden=true}}
+function stop(){running=false;keys={};P.pause();P.hidden=true;$('pause').disabled=true;$('actions').hidden=true}
+function panel(a,b,s,button,fn){stop();$('panel').style.backgroundImage='linear-gradient(0deg,#030e1af5,#06192a18),url('+['','factory','thunder','boss'][n]+'.webp)';$('panel').hidden=false;$('chapter').textContent=a;$('title').textContent=b;$('brief').textContent=s;$('go').textContent=button;$('go').onclick=fn}
+function run(){try{audio??=new AudioContext();audio.resume()}catch{}running=true;$('pause').disabled=false;$('actions').hidden=false;$('panel').hidden=true;prev=performance.now();$('studio').open=false}
+$('pause').onclick=()=>{if(running)panel('HOLD','Paused','Your shift is on hold.','Resume',run)}
+document.onvisibilitychange=()=>{if(document.hidden&&running)$('pause').onclick()}
+let kills=0,carry=100,fuel,fly,ride,ammoMG,rpg,juice,balls,food,auto,attack,air,jacks,combo,heals,hitClock;
+const art=['santa','jingle','factory','boss','wolf','thunder'].map(k=>{let a=new Image();a.src=k+'.webp';return a});
+const ready=i=>art[i].naturalWidth>0;
+function intro(level){
+n=level;t=charge=guard=wait=hit=cycle=attack=0;truck=9;hp=n===3?carry:100;mobs=[];shots=[];ammoMG=24;rpg=6;stock=sent=0;mode=0;spawn=0;if(n===1)kills=0;remaining=n===3?0:84-kills;hero={x:220,y:310};goal={...hero};boss={x:545,y:310,hp:120};phase=2.8;
+jingle=30;juice=200;balls=[];fuel=12;fly=ride=air=false;auto=true;combo=0;hitClock=0;
+food=[{x:95,y:98},{x:625,y:498}];jacks=[{x:105,y:420},{x:620,y:160}];heals=0;
+$('actions').innerHTML='';
+let labels=[[],['MG','RPG','Ship toys'],['Auto on','Boost','Jack'],['Punch','Dodge','Throw']][n];
+labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>act(i);$('actions').append(b)});
+panel('NORTH POLE SIEGE   /   0'+n,['','The forest is moving','Go play, Jingle!','The Abominable'][n],['','Ship three truckloads of four toys. Tap wolves to fire. RPGs hit up to four but pause production. Every survivor gets inside.',remaining+' wolves got in. Drag to move. Auto-fire uses 200 shots. Toggle Boost to fly. Touch a yellow jack to ride. Collect cocoa for health.','No weapons. You have '+hp+' HP. Close in, punch twice and throw. Dodge on red. Defeat the boss and the last eight wolves.'][n],n===1?'Start the siege':'Enter arena',()=>{run();say(['','Tap a pack to shoot. Ship when the gold button lights up.','Jingle can stop 30. Ride a jack and boost to ram wolves!','Move close. Dodge the red pulse. Two punches charge a throw.'][n],true)})
+}
+function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',hp<=0?'The pack overwhelmed us.':'We needed three shipments. Dispatch a truck every time four toys are ready.','Retry level',()=>{intro(n);$('go').click()});return}
+stop();let next=n+1;function done(){V.pause();V.onended=V.onerror=null;$('movie').hidden=true;if(next===4)panel('MISSION COMPLETE','Christmas saved','Three trucks dispatched. The North Pole is safe until next Christmas.','Play again',()=>intro(1));else intro(next)}
+if(!A['cut'+next])return done();$('movie').hidden=false;V.src=A['cut'+next];$('skip').onclick=V.onended=V.onerror=done;V.play().catch(()=>{})}
+function line(a,b,color='#ffda73',life=.16){shots.push({x:a.x,y:a.y,X:b.x,Y:b.y,color,life})}
+function nearest(p){return mobs.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]}
+function move(a,b,d){let h=dist(a,b)||1,k=Math.min(1,d/h);a.x+=(b.x-a.x)*k;a.y+=(b.y-a.y)*k}
+function hurt(v){if(guard>0)return;hp-=v;guard=.55;hit=.18;tone(90)}
+function act(i){if(!running)return;
+if(n===1){if(i<2){mode=i;return}if(stock<4)return say('Need four toys for a truck.');stock-=4;sent++;truck=0;tone(590);say(sent>=3?'Quota met. Use up the remaining ammo!':'Truck away! Keep building.',true);return}
+if(n===2){
+if(i===0)auto=!auto;
+if(i===1&&fuel>0)fly=!fly;
+if(i===2){fly=false;if(ride){ride=false;jacks.push({...hero});wait=1}else goal={...jacks.sort((a,b)=>dist(hero,a)-dist(hero,b))[0]}}
+return}
+if(i===1&&wait<=0){guard=.85;wait=2;let d=goal;if(dist(hero,d)<15){let e=n===3?boss:nearest(hero)||center;d={x:hero.x+(hero.x>e.x?130:-130),y:hero.y+(hero.y>e.y?80:-80)}}move(hero,d,125);tone(400);return}
+if(cycle>0||i===1)return;
+let e=boss.hp>0?boss:nearest(hero);if(!e||dist(hero,e)>135)return say('Move closer to strike.');
+if(i===2&&combo<2)return;
+cycle=.34;attack=.22;e.hp-=i===2?24:8;combo=i===2?0:Math.min(2,combo+1);line(hero,e,'#ffd35e',.15);tone(200);
+if(i===2){e.x=clamp(e.x+(hero.x>e.x?-165:165),65,655);phase=2.3}
+if(e===boss&&boss.hp<=0){remaining=8;say('The last eight are rushing the roof! Punch them out.')}
+}
+function aim(e){let b=c.getBoundingClientRect(),p={x:(e.clientX-b.left)*720/b.width,y:(e.clientY-b.top)*600/b.height};if(!running)return;if(n!==1){goal=p;return}
+let w=nearest(p);if(!w||!ammoMG&&!rpg)return;
+let rocket=mode===1?rpg>0:!ammoMG;if(rocket){rpg--;charge=Math.max(0,charge)+.7}else ammoMG--;
+let victims=mobs.filter(a=>a===w||rocket&&dist(a,w)<128).sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,rocket?4:1);
+kills+=victims.length;line(drone(+rocket),w,rocket?'#ff7654':'#ffe195',.36);mobs=mobs.filter(a=>!victims.includes(a));tone(rocket?105:300);
+if(!rpg)mode=0;else if(!ammoMG)mode=1}
+function drone(i){return{x:360+160*Math.cos(t+i*3.14),y:300+106*Math.sin(t+i*3.14)}}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aim(e)};c.onpointermove=e=>{if(n!==1&&c.hasPointerCapture(e.pointerId))aim(e)}
+onkeydown=e=>{if(!running)return;keys[e.key.toLowerCase()]=1;let i=['1','2','3'].indexOf(e.key);if(i>=0)act(i);if(e.key===' ')act(0)};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+function tick(d){
+t+=d;for(let a of shots)a.life-=d;shots=shots.filter(a=>a.life>0);guard-=d;wait-=d;hit-=d;charge-=d;cycle-=d;spawn-=d;truck+=d;
+if(n===1&&charge<=0&&cycle<=0){stock=Math.min(8,stock+1);cycle=1.25}
+if(remaining>0&&spawn<=0){let a=Math.random()*6.283;
+for(let i=0;i<(n===1?3:n===2?4:1)&&remaining;i++){let x=Math.cos(a+i*.15),y=Math.sin(a+i*.15),k=Math.min(340/Math.abs(x),280/Math.abs(y));mobs.push({x:360+k*x,y:300+k*y,hp:n===2?2:1});remaining--}
+spawn=n===1?1.22:n===2?1.96:1.1}
+if(n===1){
+for(let a of mobs)move(a,center,40*d);mobs=mobs.filter(a=>dist(a,center)>104);
+if((!remaining&&!mobs.length)||(!rpg&&!ammoMG&&sent>=3))return end(sent>=3);
+return}
+hitClock-=d;attack-=d;
+if(fly){fuel=Math.max(0,fuel-d);if(!fuel)fly=false}
+air=fly&&!ride;
+if(n>1){let x=(keys.d||0)-(keys.a||0),y=(keys.s||0)-(keys.w||0);if(x||y)goal={x:hero.x+x*10,y:hero.y+y*10};move(hero,goal,d*(ride?(fly?520:315):fly?320:220));hero.x=clamp(hero.x,25,695);hero.y=clamp(hero.y,30,570)}
+if(n===2&&!air){
+for(let y of [190,410])if(Math.abs(hero.y-y)<24&&hero.x>120&&hero.x<600){hero.x+=d*(y===190?87:-87);if(dist(goal,hero)<10)goal={...hero}}
+if(!ride&&wait<=0)for(let j of jacks)if(dist(hero,j)<36){ride=true;jacks=jacks.filter(a=>a!==j);say('Boost to ram or tap Exit to hop off.');break}}
+if(hp<100)food=food.filter(a=>{if(dist(a,hero)>42)return true;hp=Math.min(100,hp+30);tone(650);return false});
+for(let a of mobs){if(a.hp<=0)continue;move(a,hero,d*(n===2?108:77));if(dist(a,hero)<36&&!air){if(ride&&fly)a.hp=0;else hurt(7)}}
+mobs=mobs.filter(a=>a.hp>0);
+if(n===2){
+let w=nearest(hero);
+if(w&&hitClock<=0&&jingle>0&&dist(w,hero)<235){line(hammer(),w,'#8efaff',.3);w.hp=0;jingle--;hitClock=1.38;tone(880);w=mobs.find(a=>a.hp>0)}
+if(w&&auto&&cycle<=0&&juice){let a=Math.atan2(w.y-hero.y,w.x-hero.x);balls.push({...hero,vx:560*Math.cos(a),vy:560*Math.sin(a),life:1.15});juice--;cycle=.28;tone(160)}
+for(let b of balls){b.life-=d;b.x+=b.vx*d;b.y+=b.vy*d;if(b.x<6||b.x>714)b.vx*=-1;if(b.y<6||b.y>594)b.vy*=-1;
+for(let m of mobs)if(m.hp>0&&dist(m,b)<26){m.hp--;b.life=0;break}}
+balls=balls.filter(b=>b.life>0);
+if(!juice&&!balls.length&&mobs.length&&cycle<=0){let e=nearest(hero);if(dist(e,hero)<75){e.hp=0;cycle=.4;line(hero,e)}}}
+mobs=mobs.filter(a=>a.hp>0);
+if(n===3&&boss.hp>0){phase-=d;if(phase>.8&&dist(boss,hero)>60)move(boss,hero,d*138);if(phase<=0){if(dist(hero,boss)<150)hurt(17);line(boss,hero,'#ff5368');phase=2.35;tone(100)}}
+if(hp<=0)return end(false);
+if(!remaining&&!mobs.length&&(n===2||boss.hp<=0)){if(n===2)carry=hp;end(true)}
+}
+function hammer(){return{x:hero.x+48*Math.cos(t*4),y:hero.y+48*Math.sin(t*4)}}
+function box(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
+function ring(x,y,r,f,w=2){g.beginPath();g.arc(x,y,r,0,7);g.strokeStyle=f;g.lineWidth=w;g.stroke()}
+function poly(f,...a){g.fillStyle=f;g.beginPath();for(let i=0;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);g.closePath();g.fill()}
+function label(s,x,y,z=18){g.fillStyle='white';g.font='bold '+z+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+function sprite(k,p,size){
+g.save();g.translate(p.x,p.y);g.scale(size/50,size/50);
+let idx={wolf:4,boss:3,santa:0,hammer:1}[k];
+if(ready(idx)&&!A[k]&&!(n===3&&k==='santa')){
+let [x,y,w,h]=[[348,0,344,451],[390,12,272,566],[],[0,110,566,721],[15,140,541,690]][idx];
+let ww=55*w/h;
+if(k==='hammer')g.rotate(t*6);
+if(k==='wolf'||k==='boss'){if(p.x>(n===1?360:hero.x))g.scale(-1,1);g.translate(0,2*Math.sin(t*12+p.x/20))}
+g.beginPath();g.ellipse(0,0,ww*.53,28,0,0,7);g.clip();g.drawImage(art[idx],x,y,w,h,-ww/2,-27,ww,55)
+}else if(A[k])g.drawImage(A[k],-25,-25,50,50);
+else if(k==='santa'){box(-16,-10,32,30,'#bf2234');box(-16,4,32,6,'#121d2c');box(-11,-22,22,22,'#f2bb96');poly('white',-14,-12,0,13,14,-12);box(-16,-23,32,6,'#dc3641');box(-22,-6,10,12,'#101722');box(12,-6,attack>0?34:12,12,'#101722');box(-14,-9,28,5,'#f5f6ff');if(ready(0))g.drawImage(art[0],25,5,282,358,-14,-28,28,34)}
+else if(k==='hammer'){box(-3,0,6,23,'#cf3643');box(-15,-14,30,21,'#ffbe3b');label('❄',0,3,18)}
+else{poly('#203149',-24,-24,0,-12,24,-24,21,9,0,26,-21,9);poly('#e4f6ff',-21,-20,-5,-10,5,-10,21,-20,16,7,0,23,-16,7);poly('#647794',-18,-6,0,2,18,-6,0,16);for(let i of [-10,5])box(i,-3,6,5,k==='boss'?'#00ffff':'#ff3931');box(-4,11,8,6,'#112035')}
+g.restore()}
+function draw(){
+let bg=A[['','yard','floor','roof'][n]];
+box(0,0,720,600,n===1?'#8cb5c9':'#193649');
+if(bg)g.drawImage(bg,0,0,720,600);
+else if(n===1){
+for(let i=0;i<450;i++){let x=i*173%731,y=i*i*41%609;if(x>67&&x<655&&y>64&&y<540)continue;poly('#0c3740',x-17,y+14,x,y-28,x+17,y+14);poly('#d5edff',x-10,y-6,x,y-28,x+10,y-6)}
+box(327,390,66,210,'#40576a');for(let i=400;i<600;i+=28)box(359,i,3,14,'#abcbd3');
+for(let i=0;i<4;i++)ring(360,300,108+i*58,'#cee8f66b');
+box(223,224,274,172,'#294658');box(230,215,260,160,'#e5f7ff');box(236,223,248,43,'#a82938');label('NORTH POLE',360,241,16);label('GIGA FACTORY',360,260,19);
+for(let i=0;i<3;i++){box(245,275+i*27,230,22,'#42657c');for(let j=0;j<6;j++){let x=246+(j*38+(charge>0?0:t*20))%210;box(x,278+i*27,15,15,i===1?'#ea6471':'#f9be54');box(x+6,278+i*27,3,15,'white')}}
+for(let x of [266,340,414])box(x,364,40,23,'#12273a');
+let y=389+truck*112;box(343,y,34,76,'white');box(343,y+76,34,26,'#cd273b');if(y>610){box(343,389,34,76,'white');box(343,465,34,26,'#cd273b')}
+}else{for(let x=0;x<720;x+=60)box(x,0,2,600,'#345569');for(let y=0;y<600;y+=60)box(0,y,720,2,'#345569');for(let i=0;i<12;i++){box(i*60,0,55,18,'#557280');box(i*60,582,55,18,'#557280');box(i*60+9,6,36,4,'#ffd484')}label(n===2?'ASSEMBLY   /   09':'ROOF   /   01',360,56)}
+if(n===1&&ready(2))g.drawImage(art[2],430,140,640,370,228,211,264,153);
+if(n>1)for(let a of food){ring(a.x,a.y,25,'#86ffc4',3);label('☕',a.x,a.y+10,30)}
+if(n===2){
+if(ready(0))g.drawImage(art[0],Math.min(4,4-Math.ceil(juice/50))*306+8,460,287,240,12,12,97,81);
+for(let y of [190,410]){
+box(120,y-24,480,48,'#d7a54a');box(120,y-21,480,42,'#0c202d');
+for(let i=0;i<12;i++){let x=120+(i*40+(y===190?t:10000-t)*87)%480;box(x,y-17,4,34,'#638298');if(i%3===0){box(x-10,y-12,22,24,'#c33541');box(x-1,y-12,4,24,'#ffd974')}}}
+for(let a of ride?[...jacks,hero]:jacks){let x=a.x-32,y=a.y+8;box(x,y,62,7,'#ffbf21');box(x,y+15,62,7,'#ffbf21');box(x,y-9,14,31,'#ef9414');box(x+4,y-36,5,34,'#071526');ring(x+6,y-36,10,'#080e16',5)}
+for(let b of balls){ring(b.x,b.y,4,'white',7);ring(b.x,b.y,9,'#9deeff')}
+}
+if(n===1)for(let i=0;i<2;i++){let x=360+160*Math.cos(t+i*3.14),y=300+106*Math.sin(t+i*3.14);for(let j of [-18,18]){ring(x+j,y,12,'#163549',4);box(x+j-13,y-1,26,3,'white')}box(x-11,y-10,22,20,'#d73142');box(x-7,y-5,14,10,'white');label(i?'RPG':'MG',x,y-15,17)}
+for(let a of mobs){ring(a.x,a.y,25,'#e35453');sprite('wolf',a,55)}
+if(n===3&&boss.hp>0){ring(boss.x,boss.y,phase<.8?150:115,phase<.8?'#ff5d58':'#fabd56',4);sprite('boss',boss,108);if(phase<.8)label('DODGE!',boss.x,boss.y-55,24)}
+if(n>1){if(guard>0)ring(hero.x,hero.y,35,'#72faff',4);if(fly)for(let j of [-16,16])poly('#ffb726',hero.x+j-5,hero.y,hero.x+j+5,hero.y,hero.x+j,hero.y+35+Math.sin(t*46)*8);
+sprite('santa',{x:hero.x,y:hero.y-(air?23:0)},64);if(n===2&&jingle)sprite('hammer',hammer(),44)}
+for(let a of shots){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(a.X,a.Y);g.lineWidth=4;g.strokeStyle=a.color;g.stroke();ring(a.X,a.Y,18,a.color)}
+if(n!==2)for(let i=0;i<110;i++)box((i*137+t*8)%720,(i*i*17+t*41)%600,3,3,'#ffffff99');
+if(hit>0)box(0,0,720,600,'#ff253844');
+let b=$('actions').children,pack=remaining+mobs.length;
+$('hud').textContent=n===1?'TOYS '+stock+'/4   •   TRUCKS '+sent+'/3   •   STOPPED '+kills+'/84':'HP '+Math.max(0,hp)+'   •   '+(n===2?'PACK '+pack+'   •   JINGLE '+jingle+'\nJUICE '+juice+'/200   •   FUEL '+fuel.toFixed(1)+'s':'BOSS '+Math.max(0,boss.hp)+'   •   COMBO '+combo+'/2   •   PACK '+pack);
+if(n===1){b[2].style.background=stock>=4?'#fac067':'';b[2].style.color=stock>=4?'#151b22':'';b[mode].style.outline='2px solid #7cfff5';b[1-mode].style.outline='none';b[2].disabled=stock<4;b[1].disabled=!rpg;b[0].disabled=!ammoMG;b[0].textContent='MG × '+ammoMG;b[1].textContent='RPG × '+rpg}
+else if(n===2){b[0].textContent=juice?(auto?'Auto on':'Auto off'):'Empty';b[1].textContent=fly?'Stop boost':'Boost';b[1].disabled=!fuel;b[2].textContent=ride?'Exit':'Jack'}
+else{b[1].disabled=wait>0;b[2].disabled=combo<2}}
+function loop(now){if(running)tick(Math.min(.05,(now-prev)/1000));prev=now;draw();requestAnimationFrame(loop)}
+intro(1);requestAnimationFrame(loop)
+</script>
