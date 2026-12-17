@@ -271,7 +271,7 @@ a.affiliate-link:hover {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
   background:linear-gradient(transparent 42%,rgba(3,6,11,.78) 93%,transparent);
 }
-#human-thread :is(header,nav,button,.buttons a,small,dialog) {
+#human-thread :is(header,nav,button,.buttons a,dialog) {
   color:white; background:rgba(10,13,19,.72); border:1px solid #ffffff38;
   -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
 }
@@ -300,13 +300,11 @@ a.affiliate-link:hover {
 #human-thread .billing:before {content:"Now showing"; display:block; font:bold 11px Arial; text-transform:uppercase; color:#ffd278; letter-spacing:.28em; margin-bottom:14px}
 #human-thread .deck {position:absolute; inset-inline:0; bottom:var(--base); pointer-events:none}
 #human-thread .buttons {pointer-events:auto; flex-wrap:wrap}
-#human-thread small {padding:6px 12px; border-radius:22px; font-size:12px}
 #human-thread dialog {width:min(660px,92vw); padding:24px; background:#10131b}
 #human-thread dialog form {float:right}
 #human-thread dialog::backdrop {background:#000a}
 #human-thread dialog a {color:#ffc44d}
 @media(max-width:790px) {
-  #human-thread small {position:absolute; right:var(--edge); bottom:calc(100svh - var(--base) - 115px)}
   #human-thread :is(button,header a,.buttons a) {font-size:12px}
   #human-thread button {padding-inline:10px}
   #human-thread .buttons {gap:4px}
@@ -318,7 +316,7 @@ a.affiliate-link:hover {
 @media(max-height:500px) {
   #human-thread header {height:50px}
   #human-thread .studio {width:145px}
-  #human-thread small,#human-thread .billing:before {display:none}
+  #human-thread .billing:before {display:none}
   #human-thread h1 {font-size:32px}
   #human-thread .billing {bottom:calc(var(--base) + 50px)}
 }
@@ -326,7 +324,7 @@ a.affiliate-link:hover {
 #human-thread.watching {background:#000 !important}
 #human-thread.watching .projection {inset:0}
 #human-thread.watching iframe {width:100%;height:100%}
-#human-thread.watching :is(.billing,header,small),#human-thread.watching::before {display:none}
+#human-thread.watching :is(.billing,header),#human-thread.watching::before {display:none}
 #human-thread.watching .deck {top:8px;bottom:auto;justify-content:center}
 #human-thread.watching #play,#human-thread.watching #info {display:none}
 /* Mobile: normal document flow keeps the entire player below the menu. */
@@ -358,7 +356,6 @@ a.affiliate-link:hover {
   #human-thread .subtitle {color:#e0e3e9; text-wrap:balance; margin-top:6px}
   #human-thread .deck {position:static; flex-direction:column; gap:12px}
   #human-thread .buttons {justify-content:center}
-  #human-thread small {position:static; color:#c7cbd2}
 }
 </style>
 </head>
@@ -393,7 +390,6 @@ a.affiliate-link:hover {
       <button id="info" hidden>Film info</button>
       <a id="external" hidden>Watch on YouTube ↗</a>
     </div>
-    <small hidden>Simulated viewers · <b></b></small>
   </div>
   <dialog aria-label="About the grant proposal">
     <form method="dialog"><button>Close ×</button></form>
@@ -427,14 +423,6 @@ a.affiliate-link:hover {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !links.hidden) { toggle(false); menu.focus(); }
   });
-
-  try {
-    const key = 'sf_premiere_views_' + id;
-    const count = (Number(localStorage.getItem(key)) || 1420) + 3 + Math.floor(Math.random()*5);
-    localStorage.setItem(key, count);
-    get('small b').textContent = count.toLocaleString('en-US');
-    get('small').hidden = false;
-  } catch { /* Storage may be blocked. */ }
 
   hero.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg)';
   frame.title = get('h1').textContent + ' — ' + get('.subtitle').textContent;
