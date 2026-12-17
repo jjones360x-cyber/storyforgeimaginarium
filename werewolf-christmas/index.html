@@ -15,11 +15,14 @@ footer a{display:inline-block;margin:8px 0}
 #radio{font-size:14px}
 @media(max-width:350px){#panel>div{padding:6px}#panel p{line-height:1.2}}
 @media(max-height:500px) and (orientation:landscape){body{max-width:none;display:grid;grid-template-columns:min(60vw,112svh) 1fr;gap:5px}#field{grid-row:1/5}header,#hud,#actions,#radio{grid-column:2}footer{grid-column:1/3}h1{font-size:16px}button{font-size:12px;padding:6px}#panel>div{padding:6px}}
+#actions button.hot{background:#be1631;color:white;border:2px solid #ffb4ac}
+#actions button.active{outline:3px solid #71eee0}
+#actions button.dim{background:#203344;color:#cbdde7;border-color:#506981}
 </style>
 <header><div><small>STORYFORGE  /  ARCADE  01</small><h1>Werewolf Christmas</h1></div><button id=pause>Pause</button></header>
 <div id=field><canvas id=map width=720 height=600></canvas><video id=pip playsinline muted hidden></video><div id=panel><div><small id=chapter></small><h2 id=title></h2><p id=brief></p><button id=go></button></div></div></div>
 <div id=hud></div><div id=actions class=row></div><div id=radio aria-live=polite></div>
-<footer><small>FREE FILM PREMIERE · CHRISTMAS EVE 2026</small><p>North Pole Siege • Drag to move or use WASD. Buttons run left to right on keys 1, 2 and 3. Tap a cocoa cup to move toward it and recover 30 HP.</p><a href="/">Storyforge Imaginarium ↗</a></footer><details hidden id=studio><summary>FILM ASSETS · LOCAL PREVIEW</summary><p>Choose your own images or MP4 clips before starting. Files stay in this tab. Use 6:5 maps with clear space in the middle. Cutscenes play between levels. Elf video is muted during play so you can use burned-in captions.</p></details>
+<footer><small>FREE FILM PREMIERE · CHRISTMAS EVE 2026</small><p>Tap wolves to defend the docks. Slide to steer in the warehouse. Punch on gold and block on red. Keyboard controls use 1, 2 and 3 from left to right.</p><a href="/">Storyforge Imaginarium ↗</a></footer><details hidden id=studio><summary>FILM ASSETS · LOCAL PREVIEW</summary><p>Choose your own images or MP4 clips before starting. Files stay in this tab. Use 6:5 maps with clear space in the middle. Cutscenes play between levels. Elf video is muted during play so you can use burned-in captions.</p></details>
 <div id=movie hidden><video id=clip playsinline controls></video><button id=skip>Skip ›</button></div>
 <script>
 const $=id=>document.getElementById(id),c=$('map'),g=c.getContext('2d'),A={},P=$('pip'),V=$('clip'),D=Math.hypot;
@@ -30,56 +33,108 @@ const center={x:360,y:300},dist=(a,b)=>D(a.x-b.x,a.y-b.y),clamp=(v,m,M)=>Math.ma
 function tone(f){if(!audio)return;let o=audio.createOscillator(),v=audio.createGain();o.frequency.value=f;v.gain.value=.05;v.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.15);o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.16)}
 function say(s,video=false){$('radio').textContent='BRIMBLE  /  '+s;if(video&&A.elf){P.src=A.elf;P.hidden=false;P.play().catch(()=>P.hidden=true);P.onended=()=>P.hidden=true}}
 function stop(){running=false;keys={};P.pause();P.hidden=true;$('pause').disabled=true;$('actions').hidden=true}
-function panel(a,b,s,button,fn){stop();$('panel').style.backgroundImage='linear-gradient(0deg,#030e1af5,#06192a18),url('+['','factory','thunder','boss'][n]+'.webp)';$('panel').hidden=false;$('chapter').textContent=a;$('title').textContent=b;$('brief').textContent=s;$('go').textContent=button;$('go').onclick=fn}
+function panel(a,b,s,button,fn){stop();$('panel').style.backgroundImage='linear-gradient(0deg,#030e1af5,#06192a18),url('+['','factory','thunder','boxer'][n]+'.webp)';$('panel').hidden=false;$('chapter').textContent=a;$('title').textContent=b;$('brief').textContent=s;$('go').textContent=button;$('go').onclick=fn}
 function run(){try{audio??=new AudioContext();audio.resume()}catch{}running=true;$('pause').disabled=false;$('actions').hidden=false;$('panel').hidden=true;prev=performance.now();$('studio').open=false}
 $('pause').onclick=()=>{if(running)panel('HOLD','Paused','Your shift is on hold.','Resume',run)}
 document.onvisibilitychange=()=>{if(document.hidden&&running)$('pause').onclick()}
 let kills=0,carry=100,fuel,fly,ride,ammoMG,rpg,juice,balls,food,auto,attack,air,jacks,combo,heals,hitClock;
-const art=['santa','jingle','factory','boss','wolf','thunder'].map(k=>{let a=new Image();a.src=k+'.webp';return a});
+const art=['santa','jingle','factory','boss','wolf','thunder','boxer'].map(k=>{let a=new Image();a.src=k+'.webp';return a});
 const ready=i=>art[i].naturalWidth>0;
+let lane,roll,rows,total,clock,hand,block,counter,impact,finalPack,firstBell;
+const laneX=i=>150+105*i;
 function intro(level){
-n=level;t=charge=guard=wait=hit=cycle=attack=0;truck=9;hp=n===3?carry:100;mobs=[];shots=[];ammoMG=24;rpg=6;stock=sent=0;mode=0;spawn=0;if(n===1)kills=0;remaining=n===3?0:84-kills;hero={x:220,y:310};goal={...hero};boss={x:545,y:310,hp:120};phase=2.8;
-jingle=30;juice=200;balls=[];fuel=12;fly=ride=air=false;auto=true;combo=0;hitClock=0;
-food=[{x:95,y:98},{x:625,y:498}];jacks=[{x:105,y:420},{x:620,y:160}];heals=0;
-$('actions').innerHTML='';
-let labels=[[],['MG','RPG','Ship toys'],['Auto on','Boost','Jack'],['Punch','Dodge','Throw']][n];
-labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>act(i);$('actions').append(b)});
-panel('NORTH POLE SIEGE   /   0'+n,['','The forest is moving','Go play, Jingle!','The Abominable'][n],['','Ship three truckloads of four toys. Tap wolves to fire. RPGs hit up to four but pause production. Every survivor gets inside.',remaining+' wolves got in. Drag to move. Auto-fire uses 200 shots. Toggle Boost to fly. Touch a yellow jack to ride. Collect cocoa for health.','No weapons. You have '+hp+' HP. Close in, punch twice and throw. Dodge on red. Defeat the boss and the last eight wolves.'][n],n===1?'Start the siege':'Enter arena',()=>{run();say(['','Tap a pack to shoot. Ship when the gold button lights up.','Jingle can stop 30. Ride a jack and boost to ram wolves!','Move close. Dodge the red pulse. Two punches charge a throw.'][n],true)})
+ n=level;t=guard=hit=cycle=spawn=sent=attack=hitClock=roll=rows=block=counter=impact=0;truck=9;
+ hp=n===3?carry:100;boss={hp:120};phase=3;hand=1;finalPack=0;firstBell=0;
+ mobs=[];shots=[];balls=[];food=[];ammoMG=24;rpg=6;mode=0;
+ if(n===1)kills=0;
+ total=remaining=84-kills;lane=2;hero={x:360,y:485};goal={...hero};
+ fuel=12;fly=false;jingle=30;juice=200;
+ $('actions').innerHTML='';
+ let labels=[[],['MG','RPG'],['◀ Left','Boost','Right ▶'],['Punch','Block']][n];
+ labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>act(i);$('actions').append(b)});
+ panel('NORTH POLE SIEGE   /   0'+n,['','Hold the docks','Pallet jack express','Bare knuckles'][n],
+ ['','Tap wolves to stop at least 3. Trucks leave automatically every 5 seconds. Stop more wolves for an easier ride inside.',
+ total+' wolves inside. Slide sideways to steer. Santa fires automatically. Avoid red lanes or use Boost. Cocoa restores health.',
+ 'Punch the beast. When the sign turns red, tap Block once. Then punch back for double damage.'][n],
+ ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Tap wolves. We’ll load and ship the trucks.','Avoid red lanes! Only steering or boosting stops a rush.','Punch on gold. Tap Block on red.'][n])})
 }
-function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',hp<=0?'The pack overwhelmed us.':'We needed three shipments. Dispatch a truck every time four toys are ready.','Retry level',()=>{intro(n);$('go').click()});return}
+function act(i){
+ if(!running)return;
+ if(n===1){if(i===0&&ammoMG||i===1&&rpg)mode=i;return}
+ if(n===2){if(i===1){if(fuel>0)fly=!fly}else lane=clamp(lane+i-1,0,4);return}
+ if(firstBell>0)return;
+ if(i===1){if(phase<=1.15){block=phase+.12;attack=0;tone(350)}else say('Wait for the red BLOCK sign.');return}
+ if(i!==0||cycle>0||block>0)return;
+ hand*=-1;attack=.29;cycle=.34;tone(135);
+ if(phase<=1.15){say('He’s winding up. Tap Block!');return}
+ impact=.2;
+ if(finalPack){if(--finalPack===0)return end(true);phase=2.5;return}
+ boss.hp=Math.max(0,boss.hp-(counter>0?16:8));
+ if(!boss.hp){finalPack=8;phase=3;counter=0;say('Last eight! One punch each.')}
+}
+function drive(d){
+ let speed=fly?370:217;
+ if(fly){fuel=Math.max(0,fuel-d);if(!fuel)fly=false}
+ roll+=speed*d;hitClock-=d;
+ hero.x+=clamp(laneX(lane)-hero.x,-620*d,620*d);
+ if(spawn<=0&&remaining){
+  let lanes=[0,1,2,3,4];rows++;
+  for(let i=0;i<3&&remaining;i++){
+   let col=lanes.splice(Math.floor(Math.random()*lanes.length),1)[0];
+   mobs.push({x:laneX(col),y:-30,travel:0,offset:remaining*5,facing:col>2?-1:1,hp:2,rushing:rows%3===0});remaining--
+  }
+  if(rows%4===0)food.push({x:laneX(lanes[0]),y:-30});
+  spawn=295/speed
+ }
+ for(let a of [...mobs,...food]){a.y+=speed*d;a.travel+=speed*d}
+ food=food.filter(a=>{if(dist(hero,a)<59){hp=Math.min(100,hp+30);tone(700);return false}return a.y<630});
+ if(cycle<=0&&juice&&mobs.some(a=>a.y<440)){
+  balls.push({x:hero.x,y:440,vx:juice%4===0?400:juice%4===2?-400:0,life:1.05});juice--;cycle=.22;tone(180)
+ }
+ for(let b of balls){b.y-=520*d;b.x+=b.vx*d;b.life-=d;if(b.x<100||b.x>620)b.vx*=-1;
+  for(let a of mobs)if(!a.rushing&&a.hp>0&&dist(a,b)<34){a.hp--;b.life=0;break}}
+ balls=balls.filter(b=>b.life>0);
+ for(let a of mobs){
+  if(a.hp<=0)continue;
+  if(!a.rushing&&jingle&&hitClock<=0&&a.y>265&&a.y<405&&Math.abs(a.x-hero.x)<120){line(hammer(),a,'#82ffff',.23);a.hp=0;jingle--;hitClock=1.65;tone(800)}
+  else if(dist(a,hero)<52){if(!fly)hurt(9);a.hp=0}
+ }
+ mobs=mobs.filter(a=>a.hp>0&&a.y<640);
+ if(hp<=0)return end(false);
+ if(!remaining&&!mobs.length){carry=hp;end(true)}
+}
+function fight(d){
+ if(firstBell>0){firstBell-=d;return}
+ phase-=d;attack-=d;counter-=d;impact-=d;block-=d;
+ if(phase<=0){
+  if(block>0){counter=1.15;tone(540);say('Blocked! Punch back now.')}
+  else{hurt(finalPack?7:14);say('Tap Block during the red warning.')}
+  phase=2.7;block=0
+ }
+ if(hp<=0)end(false)
+}
+function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',hp<=0?'Try again. You keep your checkpoint.':'Tap three wolves while the trucks roll out.','Retry level',()=>{intro(n);$('go').click()});return}
 stop();let next=n+1;function done(){V.pause();V.onended=V.onerror=null;$('movie').hidden=true;if(next===4)panel('MISSION COMPLETE','Christmas saved','Three trucks dispatched. The North Pole is safe until next Christmas.','Play again',()=>intro(1));else intro(next)}
 if(!A['cut'+next])return done();$('movie').hidden=false;V.src=A['cut'+next];$('skip').onclick=V.onended=V.onerror=done;V.play().catch(()=>{})}
 function line(a,b,color='#ffda73',life=.16){shots.push({x:a.x,y:a.y,X:b.x,Y:b.y,color,life})}
 function nearest(p){return mobs.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]}
 function move(a,b,d){let h=dist(a,b)||1,k=Math.min(1,d/h);a.x+=(b.x-a.x)*k;a.y+=(b.y-a.y)*k}
 function hurt(v){if(guard>0)return;hp-=v;guard=.55;hit=.18;tone(90)}
-function act(i){if(!running)return;
-if(n===1){if(i<2){mode=i;return}if(stock<4)return say('Need four toys for a truck.');stock-=4;sent++;truck=0;tone(590);say(sent>=3?'Quota met. Use up the remaining ammo!':'Truck away! Keep building.',true);return}
-if(n===2){
-if(i===0)auto=!auto;
-if(i===1&&fuel>0)fly=!fly;
-if(i===2){fly=false;if(ride){ride=false;jacks.push({...hero});wait=1}else goal={...jacks.sort((a,b)=>dist(hero,a)-dist(hero,b))[0]}}
-return}
-if(i===1&&wait<=0){guard=.85;wait=2;let d=goal;if(dist(hero,d)<15){let e=n===3?boss:nearest(hero)||center;d={x:hero.x+(hero.x>e.x?130:-130),y:hero.y+(hero.y>e.y?80:-80)}}move(hero,d,125);tone(400);return}
-if(cycle>0||i===1)return;
-let e=boss.hp>0?boss:nearest(hero);if(!e||dist(hero,e)>135)return say('Move closer to strike.');
-if(i===2&&combo<2)return;
-cycle=.34;attack=.22;e.hp-=i===2?24:8;combo=i===2?0:Math.min(2,combo+1);line(hero,e,'#ffd35e',.15);tone(200);
-if(i===2){e.x=clamp(e.x+(hero.x>e.x?-165:165),65,655);phase=2.3}
-if(e===boss&&boss.hp<=0){remaining=8;say('The last eight are rushing the roof! Punch them out.')}
-}
-function aim(e){let b=c.getBoundingClientRect(),p={x:(e.clientX-b.left)*720/b.width,y:(e.clientY-b.top)*600/b.height};if(!running)return;if(n!==1){goal=p;return}
+function aim(e){let b=c.getBoundingClientRect(),p={x:(e.clientX-b.left)*720/b.width,y:(e.clientY-b.top)*600/b.height};if(!running)return;if(n===3){act(0);return}if(n===2){lane=clamp(Math.round((p.x-150)/105),0,4);return}
 let w=nearest(p);if(!w||!ammoMG&&!rpg)return;
 let rocket=mode===1?rpg>0:!ammoMG;if(rocket){rpg--;charge=Math.max(0,charge)+.7}else ammoMG--;
 let victims=mobs.filter(a=>a===w||rocket&&dist(a,w)<128).sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,rocket?4:1);
 kills+=victims.length;line(drone(+rocket),w,rocket?'#ff7654':'#ffe195',.36);mobs=mobs.filter(a=>!victims.includes(a));tone(rocket?105:300);
 if(!rpg)mode=0;else if(!ammoMG)mode=1}
 function drone(i){return{x:360+160*Math.cos(t+i*3.14),y:300+106*Math.sin(t+i*3.14)}}
-c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aim(e)};c.onpointermove=e=>{if(n!==1&&c.hasPointerCapture(e.pointerId))aim(e)}
-onkeydown=e=>{if(!running)return;keys[e.key.toLowerCase()]=1;let i=['1','2','3'].indexOf(e.key);if(i>=0)act(i);if(e.key===' ')act(0)};onkeyup=e=>keys[e.key.toLowerCase()]=0;
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);aim(e)};c.onpointermove=e=>{if(n===2&&c.hasPointerCapture(e.pointerId))aim(e)}
+onkeydown=e=>{if(!running)return;if(e.repeat)return;if(n===2&&['a','ArrowLeft','d','ArrowRight'].includes(e.key))act(['a','ArrowLeft'].includes(e.key)?0:2);let i=['1','2','3'].indexOf(e.key);if(i>=0)act(i);if(e.key===' '){e.preventDefault();act(n===2?1:0)}};onkeyup=e=>keys[e.key.toLowerCase()]=0;
 function tick(d){
 t+=d;for(let a of shots)a.life-=d;shots=shots.filter(a=>a.life>0);guard-=d;wait-=d;hit-=d;charge-=d;cycle-=d;spawn-=d;truck+=d;
-if(n===1&&charge<=0&&cycle<=0){stock=Math.min(8,stock+1);cycle=1.25}
+if(n===2)return drive(d);
+if(n===3)return fight(d);
+if(sent<3&&t>=(sent+1)*5){sent++;truck=0;tone(620);say('Truck '+sent+' away! '+(kills>=3?'Keep thinning the pack.':'Stop '+(3-kills)+' more.'))}
+if(sent===3&&truck>=1.65&&kills>=3)return end(true);
 if(remaining>0&&spawn<=0){let a=Math.random()*6.283;
 for(let i=0;i<(n===1?3:n===2?4:1)&&remaining;i++){let angle=a+i*(n===1?.235:.15),x=Math.cos(angle),y=Math.sin(angle),k=Math.min((n===1?326:340)/Math.abs(x),(n===1?266:280)/Math.abs(y));mobs.push({travel:0,offset:remaining*5,facing:x>0?-1:1,x:360+k*x,y:300+k*y,hp:n===2?2:1});remaining--}
 spawn=n===1?1.22:n===2?1.96:1.1}
@@ -97,31 +152,8 @@ for(let i=0;i<mobs.length;i++)for(let j=0;j<i;j++){
  a.x-=dy/r*push;a.y+=dx/r*push;b.x+=dy/r*push;b.y-=dx/r*push
 }
 mobs=mobs.filter(a=>Math.abs(a.x-360)>136||Math.abs(a.y-300)>97);
-if((!remaining&&!mobs.length)||(!rpg&&!ammoMG&&sent>=3))return end(sent>=3);
-return}
-hitClock-=d;attack-=d;
-if(fly){fuel=Math.max(0,fuel-d);if(!fuel)fly=false}
-air=fly&&!ride;
-if(n>1){let x=(keys.d||0)-(keys.a||0),y=(keys.s||0)-(keys.w||0);if(x||y)goal={x:hero.x+x*10,y:hero.y+y*10};move(hero,goal,d*(ride?(fly?520:315):fly?320:220));hero.x=clamp(hero.x,25,695);hero.y=clamp(hero.y,30,570)}
-if(n===2&&!air){
-for(let y of [190,410])if(Math.abs(hero.y-y)<24&&hero.x>120&&hero.x<600){hero.x+=d*(y===190?87:-87);if(dist(goal,hero)<10)goal={...hero}}
-if(!ride&&wait<=0)for(let j of jacks)if(dist(hero,j)<36){ride=true;jacks=jacks.filter(a=>a!==j);say('Boost to ram or tap Exit to hop off.');break}}
-if(hp<100)food=food.filter(a=>{if(dist(a,hero)>42)return true;hp=Math.min(100,hp+30);tone(650);return false});
-for(let a of mobs){if(a.hp<=0)continue;move(a,hero,d*(n===2?108:77));if(dist(a,hero)<36&&!air){if(ride&&fly)a.hp=0;else hurt(7)}}
-mobs=mobs.filter(a=>a.hp>0);
-if(n===2){
-let w=nearest(hero);
-if(w&&hitClock<=0&&jingle>0&&dist(w,hero)<235){line(hammer(),w,'#8efaff',.3);w.hp=0;jingle--;hitClock=1.38;tone(880);w=mobs.find(a=>a.hp>0)}
-if(w&&auto&&cycle<=0&&juice){let a=Math.atan2(w.y-hero.y,w.x-hero.x);balls.push({...hero,vx:560*Math.cos(a),vy:560*Math.sin(a),life:1.15});juice--;cycle=.28;tone(160)}
-for(let b of balls){b.life-=d;b.x+=b.vx*d;b.y+=b.vy*d;if(b.x<6||b.x>714)b.vx*=-1;if(b.y<6||b.y>594)b.vy*=-1;
-for(let m of mobs)if(m.hp>0&&dist(m,b)<26){m.hp--;b.life=0;break}}
-balls=balls.filter(b=>b.life>0);
-if(!juice&&!balls.length&&mobs.length&&cycle<=0){let e=nearest(hero);if(dist(e,hero)<75){e.hp=0;cycle=.4;line(hero,e)}}}
-mobs=mobs.filter(a=>a.hp>0);
-if(n===3&&boss.hp>0){phase-=d;if(phase>.8&&dist(boss,hero)>60)move(boss,hero,d*138);if(phase<=0){if(dist(hero,boss)<150)hurt(17);line(boss,hero,'#ff5368');phase=2.35;tone(100)}}
-if(hp<=0)return end(false);
-if(!remaining&&!mobs.length&&(n===2||boss.hp<=0)){if(n===2)carry=hp;end(true)}
-}
+if(!remaining&&!mobs.length)end(kills>=3)
+}}
 function hammer(){return{x:hero.x+48*Math.cos(t*4),y:hero.y+48*Math.sin(t*4)}}
 function box(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
 function ring(x,y,r,f,w=2){g.beginPath();g.arc(x,y,r,0,7);g.strokeStyle=f;g.lineWidth=w;g.stroke()}
@@ -191,7 +223,68 @@ function walkingLycan(a){
  g.drawImage(strideSheet,frame*160,0,160,168,-35,-37,70,74);
  g.restore()
 }
+function highway(){
+ box(0,0,720,600,'#0a1a2b');
+ for(let i=0;i<5;i++){let x=laneX(i);box(x-52,0,104,600,i%2?'#26394a':'#2b4051');
+ for(let y=roll%100-100;y<600;y+=100){box(x-52,y,4,48,'#8da5b4');box(x-50,y,100,2,'#182a38')}}
+ for(let side of [0,1]){
+  let x=side?635:6;box(x,0,79,600,'#152639');box(side?625:86,0,8,600,'#ffc967');
+  for(let y=(roll*1.12)%96-96;y<600;y+=96){
+   for(let j=0;j<6;j++)box(x,y+j*16,76,5,'#637d8e');
+   box(x+11,y,52,47,side?'#b92f46':'#078677');box(x+32,y,9,47,'#ffda83');box(x+11,y+18,52,9,'#ffda83')
+  }
+ }
+ for(let a of food){ring(a.x,a.y,34,'#61ffd5',5);label('☕',a.x,a.y+14,42)}
+ for(let a of mobs){
+ if(a.rushing){box(a.x-45,a.y,90,610-a.y,'#ff29282b');poly('#ff533c',a.x-19,a.y+34,a.x+19,a.y+34,a.x,a.y+51)}
+ walkingLycan(a)
+}
+ for(let b of balls){ring(b.x,b.y,5,'white',8)}
+ let x=hero.x,y=hero.y;
+ box(x-44,y-52,88,109,'#0005');
+ for(let j of [-32,32]){
+  box(x+j-9,y-73,18,123,'#ffc328');box(x+j-9,y-73,18,8,'#fff0a7');
+  if(fly)poly('#ff832e',x+j-12,y+25,x+j+12,y+25,x+j,y+91+Math.sin(t*55)*13)
+ }
+ box(x-43,y+30,86,30,'#f8a518');box(x-31,y-59,62,12,'#0c131c');
+ if(ready(0)){let i=4-Math.ceil(juice/50);g.drawImage(art[0],i*306+10,459,284,251,x-32,y-39,64,69)}
+ if(jingle)sprite('hammer',hammer(),40);
+ box(100,0,520,10,'#172735');box(100,0,520*(1-(remaining+mobs.length)/total),10,'#61ffd5');
+}
+function fist(side){
+ let extend=side===hand&&attack>0?Math.sin(Math.PI*attack/.29):0;
+ let guarding=block>0;
+ g.save();g.translate(360+side*(guarding?74:220-157*extend),455+Math.sin(t*4+side)*6-extend*180-(guarding?142:0));g.scale(side,1);g.rotate(.24);
+ poly('#522d24',-58,36,54,28,108,372,-25,356);
+ poly('#bf7450',-46,55,45,44,89,346,4,360);
+ poly('#f7b87b',-38,68,-26,74,13,260);
+ poly('#090e17',-68,-45,-44,-85,48,-85,73,-47,51,63,-52,68);
+ for(let i=0;i<4;i++){let x=-57+30*i,y=-67+Math.abs(1-i)*6;
+ box(x,y,27,44,'#242f3b');box(x+2,y,23,16,'#98553c');box(x+5,y,17,6,'#e7a579')}
+ poly('#374453',-55,-15,52,-21,43,23,-43,33);poly('#141b25',-53,-11,51,-16,41,16,-41,26);
+ poly('#242b37',-44,-12,-73,-34,-85,-12,-58,27,-42,28);
+ box(-56,44,112,23,'#1f2834');box(-55,46,110,4,'#9aafbb');box(12,49,26,16,'#c09750');g.restore()
+}
+function boxing(){
+ if(firstBell>0&&ready(6)){g.drawImage(art[6],145,0,1230,1024,0,0,720,600);box(0,535,720,65,'#031223d9');label('IRON SANTA   /   NO GEAR',360,578,30);return}
+ let warn=phase<=1.15, idx=finalPack?4:3;
+ box(0,0,720,600,'#192939');
+ if(ready(idx)){
+  let shift=impact>0?hand*22:Math.sin(t*3)*5;
+  g.drawImage(art[idx],1106,10,419,358,-6+shift,-12,732,625);
+  if(warn&&phase<.55)g.drawImage(art[idx],1112,395,404,221,phase*850-120,185,465,260)
+ }
+ if(impact>0){box(0,0,720,600,'#ffe1a02a');label('✦',360+hand*68,287,70)}
+ fist(-1);fist(1);
+ box(0,0,720,77,'#061526dd');label('SANTA',96,31,22);label(finalPack?'PACK × '+finalPack:'ABOMINABLE',588,31,22);
+ box(24,43,310,16,'#512634');box(386,43,310,16,'#512634');box(24,43,hp*3.1,16,'#65e9cf');box(386,43,310*(finalPack?finalPack/8:boss.hp/120),16,'#ff8069');
+ box(191,513,338,65,block>0?'#107767':warn?'#bd1a31':'#915108');
+ label(block>0?'GUARD UP':warn?'BLOCK NOW':counter>0?'COUNTER!':'PUNCH',360,557,34)
+}
 function draw(){
+if(n===2)highway();
+else if(n===3)boxing();
+else {
 let bg=A[['','yard','floor','roof'][n]];
 box(0,0,720,600,n===1?'#8cb5c9':'#193649');
 if(bg)g.drawImage(bg,0,0,720,600);
@@ -200,33 +293,28 @@ for(let i=0;i<450;i++){let x=i*173%731,y=i*i*41%609;if(x>67&&x<655&&y>64&&y<540)
 box(327,390,66,210,'#40576a');for(let i=400;i<600;i+=28)box(359,i,3,14,'#abcbd3');
 for(let i=0;i<4;i++)ring(360,300,108+i*58,'#cee8f66b');
 box(223,224,274,172,'#294658');box(230,215,260,160,'#e5f7ff');box(236,223,248,43,'#a82938');label('NORTH POLE',360,241,16);label('GIGA FACTORY',360,260,19);
-for(let i=0;i<3;i++){box(245,275+i*27,230,22,'#42657c');for(let j=0;j<6;j++){let x=246+(j*38+(charge>0?0:t*20))%210;box(x,278+i*27,15,15,i===1?'#ea6471':'#f9be54');box(x+6,278+i*27,3,15,'white')}}
+for(let i=0;i<3;i++){box(245,275+i*27,230,22,'#42657c');for(let j=0;j<6;j++){let x=246+(j*38+(t*20))%210;box(x,278+i*27,15,15,i===1?'#ea6471':'#f9be54');box(x+6,278+i*27,3,15,'white')}}
 for(let x of [266,340,414])box(x,364,40,23,'#12273a');
 let y=389+truck*112;box(343,y,34,76,'white');box(343,y+76,34,26,'#cd273b');if(y>610){box(343,389,34,76,'white');box(343,465,34,26,'#cd273b')}
-}else{for(let x=0;x<720;x+=60)box(x,0,2,600,'#345569');for(let y=0;y<600;y+=60)box(0,y,720,2,'#345569');for(let i=0;i<12;i++){box(i*60,0,55,18,'#557280');box(i*60,582,55,18,'#557280');box(i*60+9,6,36,4,'#ffd484')}label(n===2?'ASSEMBLY   /   09':'ROOF   /   01',360,56)}
-if(n===1&&ready(2))g.drawImage(art[2],430,140,640,370,228,211,264,153);
-if(n>1)for(let a of food){ring(a.x,a.y,25,'#86ffc4',3);label('☕',a.x,a.y+10,30)}
-if(n===2){
-if(ready(0))g.drawImage(art[0],Math.min(4,4-Math.ceil(juice/50))*306+8,460,287,240,12,12,97,81);
-for(let y of [190,410]){
-box(120,y-24,480,48,'#d7a54a');box(120,y-21,480,42,'#0c202d');
-for(let i=0;i<12;i++){let x=120+(i*40+(y===190?t:10000-t)*87)%480;box(x,y-17,4,34,'#638298');if(i%3===0){box(x-10,y-12,22,24,'#c33541');box(x-1,y-12,4,24,'#ffd974')}}}
-for(let a of ride?[...jacks,hero]:jacks){let x=a.x-32,y=a.y+8;box(x,y,62,7,'#ffbf21');box(x,y+15,62,7,'#ffbf21');box(x,y-9,14,31,'#ef9414');box(x+4,y-36,5,34,'#071526');ring(x+6,y-36,10,'#080e16',5)}
-for(let b of balls){ring(b.x,b.y,4,'white',7);ring(b.x,b.y,9,'#9deeff')}
 }
+if(n===1&&ready(2))g.drawImage(art[2],430,140,640,370,228,211,264,153);
 if(n===1)for(let i=0;i<2;i++){let x=360+160*Math.cos(t+i*3.14),y=300+106*Math.sin(t+i*3.14);for(let j of [-18,18]){ring(x+j,y,12,'#163549',4);box(x+j-13,y-1,26,3,'white')}box(x-11,y-10,22,20,'#d73142');box(x-7,y-5,14,10,'white');label(i?'RPG':'MG',x,y-15,17)}
-if(n===1)mobs.slice().sort((a,b)=>a.y-b.y).forEach(walkingLycan);else for(let a of mobs){ring(a.x,a.y,25,'#e35453');sprite('wolf',a,55)}
-if(n===3&&boss.hp>0){ring(boss.x,boss.y,phase<.8?150:115,phase<.8?'#ff5d58':'#fabd56',4);sprite('boss',boss,108);if(phase<.8)label('DODGE!',boss.x,boss.y-55,24)}
-if(n>1){if(guard>0)ring(hero.x,hero.y,35,'#72faff',4);if(fly)for(let j of [-16,16])poly('#ffb726',hero.x+j-5,hero.y,hero.x+j+5,hero.y,hero.x+j,hero.y+35+Math.sin(t*46)*8);
-sprite('santa',{x:hero.x,y:hero.y-(air?23:0)},64);if(n===2&&jingle)sprite('hammer',hammer(),44)}
+if(n===1)mobs.slice().sort((a,b)=>a.y-b.y).forEach(walkingLycan);}
 for(let a of shots){g.beginPath();g.moveTo(a.x,a.y);g.lineTo(a.X,a.Y);g.lineWidth=4;g.strokeStyle=a.color;g.stroke();ring(a.X,a.Y,18,a.color)}
-if(n!==2)for(let i=0;i<110;i++)box((i*137+t*8)%720,(i*i*17+t*41)%600,3,3,'#ffffff99');
+if(n===1)for(let i=0;i<110;i++)box((i*137+t*8)%720,(i*i*17+t*41)%600,3,3,'#ffffff99');
 if(hit>0)box(0,0,720,600,'#ff253844');
-let b=$('actions').children,pack=remaining+mobs.length;
-$('hud').textContent=n===1?'TOYS '+stock+'/4   •   TRUCKS '+sent+'/3   •   STOPPED '+kills+'/84':'HP '+Math.max(0,hp)+'   •   '+(n===2?'PACK '+pack+'   •   JINGLE '+jingle+'\nJUICE '+juice+'/200   •   FUEL '+fuel.toFixed(1)+'s':'BOSS '+Math.max(0,boss.hp)+'   •   COMBO '+combo+'/2   •   PACK '+pack);
-if(n===1){b[2].style.background=stock>=4?'#fac067':'';b[2].style.color=stock>=4?'#151b22':'';b[mode].style.outline='2px solid #7cfff5';b[1-mode].style.outline='none';b[2].disabled=stock<4;b[1].disabled=!rpg;b[0].disabled=!ammoMG;b[0].textContent='MG × '+ammoMG;b[1].textContent='RPG × '+rpg}
-else if(n===2){b[0].textContent=juice?(auto?'Auto on':'Auto off'):'Empty';b[1].textContent=fly?'Stop boost':'Boost';b[1].disabled=!fuel;b[2].textContent=ride?'Exit':'Jack'}
-else{b[1].disabled=wait>0;b[2].disabled=combo<2}}
+let b=$('actions').children;
+if(n===1){
+ $('hud').textContent='AUTO TRUCKS '+sent+'/3  •  STOPS '+kills+' / 3 MIN  •  '+Math.max(0,Math.ceil(16.65-t))+'s';
+ b[0].textContent='MG × '+ammoMG;b[1].textContent='RPG × '+rpg;
+ for(let i=0;i<2;i++){b[i].className=i===mode?'active':'dim';b[i].disabled=i===0?!ammoMG:!rpg}
+}else if(n===2){
+ $('hud').textContent='HP '+hp+'   •   PACK '+(remaining+mobs.length)+'   •   JINGLE '+jingle+'\nJUICE '+juice+'/200   •   FUEL '+fuel.toFixed(1)+'s';
+ b[1].textContent=fly?'Stop boost':'Boost';b[1].disabled=!fuel
+}else{
+ $('hud').textContent=firstBell>0?'GET READY':block>0?'BLOCKING':phase<=1.15?'TAP BLOCK NOW':'TAP PUNCH';
+ b[0].className=phase<=1.15?'dim':'';b[1].className=phase<=1.15?'hot':''
+}}
 function loop(now){if(running)tick(Math.min(.05,(now-prev)/1000));prev=now;draw();requestAnimationFrame(loop)}
 intro(1);requestAnimationFrame(loop)
 </script>
