@@ -321,6 +321,36 @@ a.affiliate-link:hover {
 #human-thread.watching :is(.billing,header,small),#human-thread.watching::before {display:none}
 #human-thread.watching .deck {top:8px;bottom:auto;justify-content:center}
 #human-thread.watching #play,#human-thread.watching #info {display:none}
+/* Portrait premiere: reserve the entire film frame for YouTube, including on autoplay. */
+@media (orientation: portrait) {
+  #human-thread {
+    height:auto; min-height:100svh;
+    display:grid; grid-template-columns:100%;
+    grid-template-rows:auto auto 1fr auto;
+    background:#090c12 !important;
+    padding-bottom:max(24px,env(safe-area-inset-bottom));
+  }
+  #human-thread::before {
+    display:block; background:radial-gradient(ellipse at 50% 40%,#27303a,transparent 75%);
+  }
+  #human-thread header {position:relative; grid-row:1; height:64px}
+  #human-thread iframe {
+    position:relative; inset:auto; transform:none; z-index:0; grid-row:2;
+    display:block; width:100%; height:auto; aspect-ratio:16/9; align-self:start;
+    background:black;
+  }
+  #human-thread .billing {
+    position:static; grid-row:3; align-self:center; text-align:center; padding:24px var(--edge) 18px;
+  }
+  #human-thread h1 {font-size:clamp(32px,9.3vw,80px)}
+  #human-thread .subtitle {color:#e0e3e9; text-wrap:balance}
+  #human-thread .deck {
+    position:static; grid-row:4; flex-direction:column; gap:20px;
+  }
+  #human-thread .buttons {justify-content:center}
+  #human-thread small {position:static; color:#c7cbd2}
+}
+
 </style>
 </head>
 
@@ -401,7 +431,11 @@ a.affiliate-link:hover {
     encodeURIComponent(location.origin);
 
   let player, playing = false, polling;
+  const portrait = window.matchMedia('(orientation: portrait)');
+  portrait.addEventListener('change', () => cinema(false));
   function cinema(active) {
+    // Portrait already exposes the complete player and native controls.
+    active = active && !portrait.matches;
     hero.classList.toggle('watching', active);
     get('#back').hidden = !active;
   }
