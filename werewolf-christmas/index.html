@@ -81,10 +81,19 @@ function tick(d){
 t+=d;for(let a of shots)a.life-=d;shots=shots.filter(a=>a.life>0);guard-=d;wait-=d;hit-=d;charge-=d;cycle-=d;spawn-=d;truck+=d;
 if(n===1&&charge<=0&&cycle<=0){stock=Math.min(8,stock+1);cycle=1.25}
 if(remaining>0&&spawn<=0){let a=Math.random()*6.283;
-for(let i=0;i<(n===1?3:n===2?4:1)&&remaining;i++){let x=Math.cos(a+i*.15),y=Math.sin(a+i*.15),k=Math.min(340/Math.abs(x),280/Math.abs(y));mobs.push({x:360+k*x,y:300+k*y,hp:n===2?2:1});remaining--}
+for(let i=0;i<(n===1?3:n===2?4:1)&&remaining;i++){let angle=a+i*(n===1?.235:.15),x=Math.cos(angle),y=Math.sin(angle),k=Math.min((n===1?326:340)/Math.abs(x),(n===1?266:280)/Math.abs(y));mobs.push({offset:remaining*5,facing:x>0?-1:1,x:360+k*x,y:300+k*y,hp:n===2?2:1});remaining--}
 spawn=n===1?1.22:n===2?1.96:1.1}
 if(n===1){
-for(let a of mobs)move(a,center,40*d);mobs=mobs.filter(a=>dist(a,center)>104);
+for(let a of mobs)move(a,center,40*d);
+// Spread neighbors tangentially as the pack closes on the docks.
+for(let i=0;i<mobs.length;i++)for(let j=0;j<i;j++){
+ const a=mobs[i],b=mobs[j],gap=dist(a,b);
+ if(gap>=58)continue;
+ const dx=a.x-360,dy=a.y-300,r=D(dx,dy)||1;
+ const push=Math.min(42*d,(58-gap)*.5)*((a.y-b.y)*dx>(a.x-b.x)*dy?1:-1);
+ a.x-=dy/r*push;a.y+=dx/r*push;b.x+=dy/r*push;b.y-=dx/r*push
+}
+mobs=mobs.filter(a=>Math.abs(a.x-360)>136||Math.abs(a.y-300)>97);
 if((!remaining&&!mobs.length)||(!rpg&&!ammoMG&&sent>=3))return end(sent>=3);
 return}
 hitClock-=d;attack-=d;
@@ -129,6 +138,55 @@ else if(k==='santa'){box(-16,-10,32,30,'#bf2234');box(-16,4,32,6,'#121d2c');box(
 else if(k==='hammer'){box(-3,0,6,23,'#cf3643');box(-15,-14,30,21,'#ffbe3b');label('❄',0,3,18)}
 else{poly('#203149',-24,-24,0,-12,24,-24,21,9,0,26,-21,9);poly('#e4f6ff',-21,-20,-5,-10,5,-10,21,-20,16,7,0,23,-16,7);poly('#647794',-18,-6,0,2,18,-6,0,16);for(let i of [-10,5])box(i,-3,6,5,k==='boss'?'#00ffff':'#ff3931');box(-4,11,8,6,'#112035')}
 g.restore()}
+// Chapter 1: bake a transparent twelve-pose walk cycle once at double resolution.
+const strideSheet=document.createElement('canvas');
+strideSheet.width=12*160;strideSheet.height=168;
+function bakeLycan(frame){
+ const ctx=strideSheet.getContext('2d'),ink='#102134',snow='#f7fcff',ice='#aec7db',shade='#6886a1';
+ ctx.save();ctx.translate(frame*160+80,84);ctx.scale(2,2);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ const p=frame*Math.PI/6, bob=2*Math.cos(2*p), swing=Math.cos(p);
+ function shape(color,...v){
+  ctx.beginPath();ctx.moveTo(v[0],v[1]);
+  for(let i=2;i<v.length;i+=2)ctx.lineTo(v[i],v[i+1]);
+  ctx.closePath();ctx.strokeStyle=ink;ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle=color;ctx.fill()
+ }
+ function leg(side){
+  const step=swing*side, lift=Math.max(0,-side*Math.sin(p)),x=-6+16*step,y=34-11*lift,k=3+7*step+5*lift;
+  shape(side>0?ice:shade,-13,1+bob,0,0+bob,k+5,14+bob,x+2,y-6,x+8,y-4,x+11,y,x-5,y,x-7,y-9,k-6,16+bob,-14,10+bob);
+  if(side>0)shape(snow,-12,3+bob,-1,3+bob,k+4,14+bob,k-3,18+bob,-10,12+bob)
+ }
+ function arm(side){
+  const x=3-19*swing*side,y=10+bob-6*Math.abs(swing),elbow=-7-12*swing*side;
+  shape(side>0?ice:shade,-4,-21+bob,6,-15+bob,elbow+5,-6+bob,x+5,y-4,x+7,y+4,x+4,y+1,x+2,y+7,x,y+1,x-3,y+5,x-6,y-3,elbow-5,-4+bob,-12,-12+bob);
+  if(side>0)shape(snow,-12,-20+bob,0,-23+bob,4,-15+bob,elbow+4,-6+bob,elbow-3,-9+bob,elbow-7,-5+bob)
+ }
+ leg(-1);arm(-1);
+ shape(ice,-7,bob,-20,5+bob,-34,5+4*swing,-28,11+4*swing,-33,13+4*swing,-20,15,-6,8);
+ leg(1);
+ ctx.save();ctx.translate(0,bob);
+ shape(ice,-14,4,-12,-10,-23,-7,-17,-19,-23,-18,-10,-28,6,-30,16,-19,10,-4,6,-7,1,5);
+ shape(snow,-18,-13,-10,-25,3,-31,12,-28,11,-18,1,-12,-2,-17,-11,-12,-9,-18);
+ ctx.restore();arm(1);
+ ctx.translate(0,bob);
+ shape(snow,5,-19,1,-35,13,-29,21,-36,22,-26,27,-21,35,-19,32,-14,23,-14,30,-10,24,-6,15,-9,9,-5,11,-12,2,-11);
+ shape(shade,5,-31,12,-26,7,-24);
+ shape(ink,31,-20,36,-20,34,-16);
+ shape(ink,15,-24,25,-22,20,-18);
+ ctx.fillStyle='#45ecff';ctx.fillRect(18,-22,5,3);
+ shape(ink,18,-16,31,-14,25,-10);
+ ctx.fillStyle='white';ctx.fillRect(24,-15,2,3);
+ ctx.restore()
+}
+for(let f=0;f<12;f++)bakeLycan(f);
+function walkingLycan(a){
+ const frame=Math.floor(t*14+a.offset)%12;
+ g.save();g.translate(a.x,a.y);
+ g.fillStyle='#112b4366';g.beginPath();g.ellipse(0,30,21,5,0,0,Math.PI*2);g.fill();
+ g.scale(a.facing,1);
+ g.drawImage(strideSheet,frame*160,0,160,168,-35,-37,70,74);
+ g.restore()
+}
 function draw(){
 let bg=A[['','yard','floor','roof'][n]];
 box(0,0,720,600,n===1?'#8cb5c9':'#193649');
@@ -153,7 +211,7 @@ for(let a of ride?[...jacks,hero]:jacks){let x=a.x-32,y=a.y+8;box(x,y,62,7,'#ffb
 for(let b of balls){ring(b.x,b.y,4,'white',7);ring(b.x,b.y,9,'#9deeff')}
 }
 if(n===1)for(let i=0;i<2;i++){let x=360+160*Math.cos(t+i*3.14),y=300+106*Math.sin(t+i*3.14);for(let j of [-18,18]){ring(x+j,y,12,'#163549',4);box(x+j-13,y-1,26,3,'white')}box(x-11,y-10,22,20,'#d73142');box(x-7,y-5,14,10,'white');label(i?'RPG':'MG',x,y-15,17)}
-for(let a of mobs){ring(a.x,a.y,25,'#e35453');sprite('wolf',a,55)}
+if(n===1)mobs.slice().sort((a,b)=>a.y-b.y).forEach(walkingLycan);else for(let a of mobs){ring(a.x,a.y,25,'#e35453');sprite('wolf',a,55)}
 if(n===3&&boss.hp>0){ring(boss.x,boss.y,phase<.8?150:115,phase<.8?'#ff5d58':'#fabd56',4);sprite('boss',boss,108);if(phase<.8)label('DODGE!',boss.x,boss.y-55,24)}
 if(n>1){if(guard>0)ring(hero.x,hero.y,35,'#72faff',4);if(fly)for(let j of [-16,16])poly('#ffb726',hero.x+j-5,hero.y,hero.x+j+5,hero.y,hero.x+j,hero.y+35+Math.sin(t*46)*8);
 sprite('santa',{x:hero.x,y:hero.y-(air?23:0)},64);if(n===2&&jingle)sprite('hammer',hammer(),44)}
