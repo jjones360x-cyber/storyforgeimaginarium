@@ -248,30 +248,222 @@ a.affiliate-link:hover {
   gtag('config', 'G-JCM32B0VNK');
 </script>
     
+<style>
+/* Homepage premiere only */
+#human-thread {
+  position:relative; isolation:isolate; overflow:hidden;
+  height:100vh; height:100svh; width:100vw; margin-inline:calc(50% - 50vw);
+  background:#080a0e center/cover; --edge:clamp(14px,4vw,80px);
+  --base:max(62px,env(safe-area-inset-bottom,0px) + 48px);
+}
+@supports (width:100cqw) {
+  html:has(#human-thread) {container-type:inline-size}
+  #human-thread {width:100cqw; margin-inline:calc(50% - 50cqw)}
+}
+#human-thread iframe {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:max(100vw,177.778svh); height:max(56.25vw,100svh); border:0; z-index:-2;
+}
+#human-thread::before {
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
+  background:linear-gradient(transparent 42%,rgba(3,6,11,.78) 93%,transparent);
+}
+#human-thread :is(header,nav,button,.buttons a,small,dialog) {
+  color:white; background:rgba(10,13,19,.72); border:1px solid #ffffff38;
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+}
+#human-thread :is(header,.tools,.deck,.buttons) {display:flex; align-items:center; gap:8px}
+#human-thread :is(header,.deck) {justify-content:space-between; position:absolute; inset-inline:0; padding-inline:var(--edge)}
+#human-thread header {top:0; height:70px; z-index:2; border-width:0 0 1px}
+#human-thread .studio {width:min(42vw,210px); aspect-ratio:3.8; background:url('/StoryforgeImaginarium-Header.jpg') center 52%/155% auto; border-radius:5px}
+#human-thread :is(button,header a,.buttons a) {
+  cursor:pointer; font:600 14px/1.2 Arial,sans-serif; color:white; text-decoration:none;
+}
+#human-thread :is(button,.buttons a) {border-radius:30px; padding:0 18px; min-height:44px}
+#human-thread .buttons a {padding-block:14px}
+#human-thread .tools {gap:1.5vw}
+#human-thread nav {position:absolute; right:var(--edge); top:100%; padding:12px; border-radius:12px; max-height:calc(100svh - 76px); overflow:auto; background:#090c12ed}
+#human-thread nav a {display:block; padding:13px 22px}
+#human-thread :is(button,header a):hover {color:#ffcd64; border-color:#ffcd64}
+#human-thread :focus-visible {outline:3px solid #ffc44d; outline-offset:2px}
+#human-thread #sound {color:#100e08; background:#ffc44d}
+#human-thread .billing {position:absolute; left:var(--edge); right:var(--edge); bottom:calc(var(--base) + 68px); pointer-events:none; text-shadow:0 2px 14px #000}
+#human-thread h1 {font:normal clamp(38px,6.7vw,118px)/1 Georgia,serif; letter-spacing:-.045em; color:white; margin:0}
+#human-thread .subtitle {font-size:clamp(15px,1.55vw,26px); margin:10px 0 0; line-height:1.3}
+#human-thread .billing:before {content:"Now showing"; display:block; font:bold 11px Arial; text-transform:uppercase; color:#ffd278; letter-spacing:.28em; margin-bottom:14px}
+#human-thread .deck {bottom:var(--base); pointer-events:none}
+#human-thread .buttons {pointer-events:auto; flex-wrap:wrap}
+#human-thread small {padding:6px 12px; border-radius:22px; font-size:12px}
+#human-thread dialog {width:min(660px,92vw); padding:24px; background:#10131b}
+#human-thread dialog form {float:right}
+#human-thread dialog::backdrop {background:#000a}
+#human-thread dialog a {color:#ffc44d}
+@media(max-width:790px) {
+  #human-thread small {position:absolute; right:var(--edge); bottom:calc(100svh - var(--base) - 115px)}
+  #human-thread :is(button,header a,.buttons a) {font-size:12px}
+  #human-thread button {padding-inline:10px}
+  #human-thread .buttons {gap:4px}
+  #human-thread .studio {width:38vw; max-width:204px}
+}
+@media(max-width:365px) {
+  #human-thread .billing {bottom:calc(var(--base) + 108px)}
+}
+@media(max-height:500px) {
+  #human-thread header {height:50px}
+  #human-thread .studio {width:145px}
+  #human-thread small,#human-thread .billing:before {display:none}
+  #human-thread h1 {font-size:32px}
+  #human-thread .billing {bottom:calc(var(--base) + 50px)}
+}
+/* Reveal uncropped native transport controls during intentional playback. */
+#human-thread.watching {background:#000 !important}
+#human-thread.watching iframe {width:100%;height:100%}
+#human-thread.watching :is(.billing,header,small),#human-thread.watching::before {display:none}
+#human-thread.watching .deck {top:8px;bottom:auto;justify-content:center}
+#human-thread.watching #play,#human-thread.watching #info {display:none}
+</style>
 </head>
 
 <body>
 
-<img src="StoryforgeImaginarium-Header.jpg" alt="Storyforge Imaginarium Header" class="header-img" />
-
-<!-- Multi-Page Navigation Bar -->
-<nav class="nav" aria-label="Main navigation"><a href="/" class="active">Home</a><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/process.html" class="login-btn">START A PROJECT</a></nav>
-
-
-
-<!-- Featured expedition film proof of concept, November 30, 2026. -->
-<section class="hero" id="human-thread" aria-labelledby="human-thread-heading">
+<!-- PREMIERE SWAP: edit only data-video, h1 and subtitle below.
+     Film info is automatically hidden for other IDs. Keep the old anchor for shared links. -->
+<section id="human-thread" data-video="H8l7OPCfFs0" aria-labelledby="film-title">
+  <div class="billing">
+    <h1 id="film-title">The Human Thread</h1>
+    <p class="subtitle">Sacagawea and the Corps of Discovery</p>
+  </div>
+  <iframe title="Featured film" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  <header>
+    <a class="studio" href="/" aria-label="Storyforge Imaginarium"></a>
+    <div class="tools">
+      <a href="#micro-dramas">Portfolio ↓</a>
+      <button type="button" aria-expanded="false" aria-controls="studio-links">Menu ☰</button>
+    </div>
+    <nav id="studio-links" hidden aria-label="Main navigation"><a href="/" class="active">Home</a><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/process.html" class="login-btn">START A PROJECT</a></nav>
+  </header>
+  <div class="deck">
+    <div class="buttons">
+      <button id="sound" disabled>Unmute</button>
+      <button id="screen">Fullscreen</button>
+      <button id="back" hidden>Back</button>
+      <button id="play" disabled>Play</button>
+      <button id="info" hidden>Film info</button>
+      <a id="external" hidden>Watch on YouTube ↗</a>
+    </div>
+    <small hidden>Simulated viewers · <b></b></small>
+  </div>
+  <dialog aria-label="About the grant proposal">
+    <form method="dialog"><button>Close ×</button></form>
   <p style="color:#f5b400;font-size:13px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px">November 30, 2026 · A grant proposal film from Storyforge Imaginarium</p>
   <h2 id="human-thread-heading">The Human Thread: Sacagawea and the Corps of Discovery</h2>
   <p><strong>What does an American journey look like when we follow the people who lived it?</strong> This trailer is our visual proof of concept for the first film in <em>The Human Thread</em>, a proposed 120-year American historical saga. It begins with the Lewis and Clark expedition and places Sacagawea, her infant son, York, and their fellow travelers within the vast landscapes and human relationships that shaped the journey.</p>
   <p>Storyforge Imaginarium created this film for a National Geographic Society storytelling grant proposal. We share the Society’s interest in stories that illuminate the wonder of our world and encourage audiences to consider the people and living landscapes behind familiar history. The trailer demonstrates our studio-based cinematic approach; the proposed feature would pair historical research with consultation and transparent identification of dramatized scenes.</p>
   <p>Our ambition is a feature-length, 4K, large-format-ready film, with an initial IMAX theatrical release and subsequent streaming distribution pursued through future exhibition and licensing agreements. These release plans are aspirations, not confirmed partnerships or National Geographic Society commitments. Later independently developed chapters would explore the fur trade, the loss of bison herds, mining's effects on western watersheds, and efforts to restore what remains.</p>
-  <div class="video-container" style="margin-top:24px">
-    <iframe src="https://www.youtube-nocookie.com/embed/H8l7OPCfFs0" title="The Human Thread: Sacagawea and the Corps of Discovery — grant proposal trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-  </div>
   <p style="font-size:14px;color:#cccccc;margin-bottom:0">An independently produced visual proof of concept by Jeff Jones and Storyforge Imaginarium. <a href="https://youtu.be/H8l7OPCfFs0" target="_blank" rel="noopener noreferrer">Watch the trailer on YouTube</a></p>
+  </dialog>
 </section>
-<!-- End featured expedition film -->
+<script>
+(() => {
+  const hero = document.querySelector('#human-thread');
+  const get = selector => hero.querySelector(selector);
+  const id = hero.dataset.video;
+  const frame = get('iframe'), sound = get('#sound'), screen = get('#screen'), play = get('#play');
+  const menu = get('header button'), links = get('nav'), info = get('#info');
+  const external = get('#external'), dialog = get('dialog');
+  const watch = 'https://youtu.be/' + id;
+  external.href = watch;
+  info.hidden = id !== 'H8l7OPCfFs0';
+  info.onclick = () => dialog.showModal();
+  function toggle(open) {
+    links.hidden = !open;
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.onclick = () => toggle(links.hidden);
+  document.addEventListener('click', e => { if (!menu.contains(e.target)) toggle(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !links.hidden) { toggle(false); menu.focus(); }
+  });
+
+  try {
+    const key = 'sf_premiere_views_' + id;
+    const count = (Number(localStorage.getItem(key)) || 1420) + 3 + Math.floor(Math.random()*5);
+    localStorage.setItem(key, count);
+    get('small b').textContent = count.toLocaleString('en-US');
+    get('small').hidden = false;
+  } catch { /* Storage may be blocked. */ }
+
+  hero.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg)';
+  frame.title = get('h1').textContent + ' — ' + get('.subtitle').textContent;
+  frame.src = 'https://www.youtube-nocookie.com/embed/' + id +
+    '?autoplay=1&mute=1&controls=1&rel=0&modestbranding=1&playsinline=1&fs=1&enablejsapi=1&origin=' +
+    encodeURIComponent(location.origin);
+
+  let player, playing = false, polling;
+  function cinema(active) {
+    hero.classList.toggle('watching', active);
+    get('#back').hidden = !active;
+  }
+  get('#back').onclick = () => { cinema(false); sound.focus(); };
+  screen.onclick = async () => {
+    const expand = frame.requestFullscreen || frame.webkitRequestFullscreen;
+    if (expand) {
+      try { await expand.call(frame); return; } catch { /* Use native player controls. */ }
+    }
+    cinema(true);
+    external.hidden = false;
+    screen.hidden = true;
+    frame.focus();
+  };
+  function fallback() {
+    clearInterval(polling);
+    cinema(false);
+    sound.hidden = play.hidden = screen.hidden = true;
+    external.hidden = false;
+  }
+  const timeout = setTimeout(fallback, 15000);
+  function sync() {
+    sound.textContent = player.isMuted() || !player.getVolume() ? 'Unmute' : 'Mute';
+  }
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player(frame, { events: {
+      onReady() {
+        clearTimeout(timeout);
+        sound.hidden = play.hidden = screen.hidden = sound.disabled = play.disabled = false;
+        external.hidden = true;
+        sync();
+        polling = setInterval(sync, 600);
+      },
+      onStateChange({data}) {
+        playing = data === 1;
+        play.textContent = playing ? 'Pause' : 'Play';
+        if (data === 0) cinema(false);
+      },
+      onError: fallback
+    }});
+  };
+  sound.onclick = () => {
+    if (player.isMuted() || !player.getVolume()) {
+      player.unMute();
+      if (!player.getVolume()) player.setVolume(100);
+      player.playVideo();
+      cinema(true);
+    } else player.mute();
+  };
+  play.onclick = () => {
+    if (playing) player.pauseVideo();
+    else { player.playVideo(); cinema(true); frame.focus(); }
+  };
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && player?.pauseVideo) player.pauseVideo();
+  }).observe(hero);
+  const api = document.createElement('script');
+  api.src = 'https://www.youtube.com/iframe_api';
+  api.onerror = fallback;
+  document.head.append(api);
+})();
+</script>
 
 <section class="hero"><img class="masthead" style="width:100%;height:auto" src="/assets/ai-showrunner-masthead.jpg" alt="The AI Showrunner — Director’s Brief"><h2>The Ai Showrunner: Director’s Brief</h2><p>Film craft, AI production, book-to-screen storytelling, music visuals, and the business of getting your work seen. Browse the latest articles, with new briefs featured at the top.</p><a class="cta" href="/ai-showrunner-directors-brief/">Read the Latest Brief</a> <a class="cta" href="/team/">Meet Jeff Jones</a></section><hr>
 
