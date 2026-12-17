@@ -276,15 +276,19 @@ a.affiliate-link:hover {
   -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
 }
 #human-thread :is(header,.tools,.deck,.buttons) {display:flex; align-items:center; gap:8px}
-#human-thread :is(header,.deck) {justify-content:space-between; position:absolute; inset-inline:0; padding-inline:var(--edge)}
-#human-thread header {top:0; height:70px; z-index:2; border-width:0 0 1px}
+#human-thread :is(header,.deck) {justify-content:space-between; padding-inline:var(--edge)}
+#human-thread header {position:relative; height:70px; z-index:2; border-width:0 0 1px}
 #human-thread .studio {width:min(42vw,210px); aspect-ratio:3.8; background:url('/StoryforgeImaginarium-Header.jpg') center 52%/155% auto; border-radius:5px}
 #human-thread :is(button,header a,.buttons a) {
   cursor:pointer; font:600 14px/1.2 Arial,sans-serif; color:white; text-decoration:none;
 }
 #human-thread :is(button,.buttons a) {border-radius:30px; padding:0 18px; min-height:44px}
 #human-thread .buttons a {padding-block:14px}
-#human-thread .tools {gap:1.5vw}
+#human-thread .film-label {
+  min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  color:#ffd278; font:clamp(14px,3.65vw,23px) Georgia,serif;
+}
+#human-thread .tools, #human-thread .studio {flex-shrink:0}
 #human-thread nav {position:absolute; right:var(--edge); top:100%; padding:12px; border-radius:12px; max-height:calc(100svh - 76px); overflow:auto; background:#090c12ed}
 #human-thread nav a {display:block; padding:13px 22px}
 #human-thread :is(button,header a):hover {color:#ffcd64; border-color:#ffcd64}
@@ -294,7 +298,7 @@ a.affiliate-link:hover {
 #human-thread h1 {font:normal clamp(38px,6.7vw,118px)/1 Georgia,serif; letter-spacing:-.045em; color:white; margin:0}
 #human-thread .subtitle {font-size:clamp(15px,1.55vw,26px); margin:10px 0 0; line-height:1.3}
 #human-thread .billing:before {content:"Now showing"; display:block; font:bold 11px Arial; text-transform:uppercase; color:#ffd278; letter-spacing:.28em; margin-bottom:14px}
-#human-thread .deck {bottom:var(--base); pointer-events:none}
+#human-thread .deck {position:absolute; inset-inline:0; bottom:var(--base); pointer-events:none}
 #human-thread .buttons {pointer-events:auto; flex-wrap:wrap}
 #human-thread small {padding:6px 12px; border-radius:22px; font-size:12px}
 #human-thread dialog {width:min(660px,92vw); padding:24px; background:#10131b}
@@ -332,7 +336,10 @@ a.affiliate-link:hover {
     background:linear-gradient(#18212b,#090c12) !important;
   }
   #human-thread::before {display:none}
-  #human-thread header {position:relative; height:60px}
+  #human-thread header {height:auto; min-height:60px; flex-wrap:wrap; row-gap:0}
+  #human-thread .film-label {flex:1 1 0; text-align:center}
+  #human-thread nav {position:static; flex:0 0 100%; max-height:50svh}
+  #human-thread .tools button {padding-inline:12px}
   #human-thread .projection {
     position:relative; inset:auto; z-index:0; width:100%;
     aspect-ratio:16/9; background:black;
@@ -341,7 +348,7 @@ a.affiliate-link:hover {
     #human-thread .projection {padding-top:56.25%}
   }
   @media (orientation:landscape) {
-    #human-thread header {height:50px}
+    #human-thread header {min-height:50px}
     #human-thread .projection {max-height:calc(100svh - 50px)}
   }
   #human-thread iframe {inset:0; transform:none; display:block; width:100%; height:100%}
@@ -363,8 +370,8 @@ a.affiliate-link:hover {
 <section id="human-thread" data-video="H8l7OPCfFs0" aria-labelledby="film-title">
   <header>
     <a class="studio" href="/" aria-label="Storyforge Imaginarium"></a>
+    <span class="film-label">Sacagawea</span>
     <div class="tools">
-      <a href="#micro-dramas">Portfolio ↓</a>
       <button type="button" aria-expanded="false" aria-controls="studio-links">Menu ☰</button>
     </div>
     <nav id="studio-links" hidden aria-label="Main navigation"><a href="/" class="active">Home</a><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/process.html" class="login-btn">START A PROJECT</a></nav>
@@ -406,6 +413,7 @@ a.affiliate-link:hover {
   const frame = get('iframe'), sound = get('#sound'), screen = get('#screen'), play = get('#play');
   const menu = get('header button'), links = get('nav'), info = get('#info');
   const external = get('#external'), dialog = get('dialog');
+  if (id !== 'H8l7OPCfFs0') get('.film-label').textContent = get('h1').textContent;
   const watch = 'https://youtu.be/' + id;
   external.href = watch;
   info.hidden = id !== 'H8l7OPCfFs0';
