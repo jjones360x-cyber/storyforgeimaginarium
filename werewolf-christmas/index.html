@@ -226,6 +226,8 @@ else if(k==='hammer'){box(-3,0,6,23,'#cf3643');box(-15,-14,30,21,'#ffbe3b');labe
 else{poly('#203149',-24,-24,0,-12,24,-24,21,9,0,26,-21,9);poly('#e4f6ff',-21,-20,-5,-10,5,-10,21,-20,16,7,0,23,-16,7);poly('#647794',-18,-6,0,2,18,-6,0,16);for(let i of [-10,5])box(i,-3,6,5,k==='boss'?'#00ffff':'#ff3931');box(-4,11,8,6,'#112035')}
 g.restore()}
 // Chapter 1: bake a transparent twelve-pose walk cycle once at double resolution.
+const lycanSheet=new Image();
+lycanSheet.src='arctic-lycan.webp';
 const strideSheet=document.createElement('canvas');
 strideSheet.width=12*160;strideSheet.height=168;
 function bakeLycan(frame){
@@ -272,7 +274,12 @@ function walkingLycan(a){
  g.save();g.translate(a.x,a.y);
  g.fillStyle='#112b4366';g.beginPath();g.ellipse(0,30,21,5,0,0,Math.PI*2);g.fill();
  g.scale(a.facing,1);
- g.drawImage(strideSheet,frame*160,0,160,168,-35,-37,70,74);
+ if(lycanSheet.naturalWidth===768){
+  const f=Math.floor(a.travel*(n===1?.23:.055)+a.offset)%6;
+  const size=n===1?74:88;
+  g.shadowColor='#03111da8';g.shadowBlur=4;
+  g.drawImage(lycanSheet,f%3*256,Math.floor(f/3)*256,256,256,-size/2,-size/2,size,size);
+ }else g.drawImage(strideSheet,frame*160,0,160,168,-35,-37,70,74);
  g.restore()
 }
 function highway(){
