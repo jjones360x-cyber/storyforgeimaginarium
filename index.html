@@ -364,10 +364,10 @@ a.affiliate-link:hover {
 
 <!-- PREMIERE SWAP: edit only data-video, h1 and subtitle below.
      Film info is automatically hidden for other IDs. Keep the old anchor for shared links. -->
-<section id="human-thread" data-video="H8l7OPCfFs0" aria-labelledby="film-title">
+<section id="human-thread" data-video="kemgC59ARQA" aria-labelledby="film-title">
   <header>
     <a class="studio" href="/" aria-label="Storyforge Imaginarium"></a>
-    <span class="film-label">Sacagawea</span>
+    <span class="film-label">Werewolf Christmas</span>
     <div class="tools">
       <button type="button" aria-expanded="false" aria-controls="studio-links">Menu ☰</button>
     </div>
@@ -378,8 +378,8 @@ a.affiliate-link:hover {
     referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
   </div>
   <div class="billing">
-    <h1 id="film-title">The Human Thread</h1>
-    <p class="subtitle">Sacagawea and the Corps of Discovery</p>
+    <h1 id="film-title">Werewolf Christmas</h1>
+    <p class="subtitle">Official Trailer · Free three-hour premiere Christmas Eve</p>
   </div>
   <div class="deck">
     <div class="buttons">
@@ -391,14 +391,12 @@ a.affiliate-link:hover {
       <a id="external" hidden>Watch on YouTube ↗</a>
     </div>
   </div>
-  <dialog aria-label="About the grant proposal">
+  <dialog aria-label="About Werewolf Christmas">
     <form method="dialog"><button>Close ×</button></form>
-  <p style="color:#f5b400;font-size:13px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px">November 30, 2026 · A grant proposal film from Storyforge Imaginarium</p>
-  <h2 id="human-thread-heading">The Human Thread: Sacagawea and the Corps of Discovery</h2>
-  <p><strong>What does an American journey look like when we follow the people who lived it?</strong> This trailer is our visual proof of concept for the first film in <em>The Human Thread</em>, a proposed 120-year American historical saga. It begins with the Lewis and Clark expedition and places Sacagawea, her infant son, York, and their fellow travelers within the vast landscapes and human relationships that shaped the journey.</p>
-  <p>Storyforge Imaginarium created this film for a National Geographic Society storytelling grant proposal. We share the Society’s interest in stories that illuminate the wonder of our world and encourage audiences to consider the people and living landscapes behind familiar history. The trailer demonstrates our studio-based cinematic approach; the proposed feature would pair historical research with consultation and transparent identification of dramatized scenes.</p>
-  <p>Our ambition is a feature-length, 4K, large-format-ready film, with an initial IMAX theatrical release and subsequent streaming distribution pursued through future exhibition and licensing agreements. These release plans are aspirations, not confirmed partnerships or National Geographic Society commitments. Later independently developed chapters would explore the fur trade, the loss of bison herds, mining's effects on western watersheds, and efforts to restore what remains.</p>
-  <p style="font-size:14px;color:#cccccc;margin-bottom:0">An independently produced visual proof of concept by Jeff Jones and Storyforge Imaginarium. <a href="https://youtu.be/H8l7OPCfFs0" target="_blank" rel="noopener noreferrer">Watch the trailer on YouTube</a></p>
+    <h2>Werewolf Christmas</h2>
+    <p>On Christmas Eve, a pack of Arctic werewolves overruns the North Pole Gigafactory. Iron Santa and Jingle have a long night ahead of them.</p>
+    <p>Written by Jeff Jones and produced by Storyforge Imaginarium. Original music by DJ Captain Sharky.</p>
+    <p>Watch the free three-hour premiere on December 24, 2026, only on StoryforgeImaginarium.com.</p>
   </dialog>
 </section>
 <script>
@@ -409,10 +407,10 @@ a.affiliate-link:hover {
   const frame = get('iframe'), sound = get('#sound'), screen = get('#screen'), play = get('#play');
   const menu = get('header button'), links = get('nav'), info = get('#info');
   const external = get('#external'), dialog = get('dialog');
-  if (id !== 'H8l7OPCfFs0') get('.film-label').textContent = get('h1').textContent;
+
   const watch = 'https://youtu.be/' + id;
   external.href = watch;
-  info.hidden = id !== 'H8l7OPCfFs0';
+  info.hidden = false;
   info.onclick = () => dialog.showModal();
   function toggle(open) {
     links.hidden = !open;
@@ -660,6 +658,22 @@ a.affiliate-link:hover {
   <h2>Original Stories Direct to Film</h2>
   <p>Original screen storytelling, true-life memoirs, and film festival productions brought directly to the screen.</p>
   <p><a class="portfolio-link" href="memoirs-film.html">Explore Original Stories & Film →</a></p>
+
+  <div class="video" id="sacagawea">
+    <h3>The Human Thread: Sacagawea and the Corps of Discovery</h3>
+    <div class="video-container">
+      <iframe src="https://www.youtube-nocookie.com/embed/H8l7OPCfFs0" title="The Human Thread: Sacagawea and the Corps of Discovery" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <p>A historical recreation of the Lewis and Clark expedition through Sacagawea’s eyes, produced for a National Geographic Society storytelling grant proposal.</p>
+    <details>
+      <summary style="cursor:pointer;color:#f5b400">About the film and grant proposal</summary>
+  <p style="color:#f5b400;font-size:13px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px">November 30, 2026 · A grant proposal film from Storyforge Imaginarium</p>
+  <p><strong>What does an American journey look like when we follow the people who lived it?</strong> This trailer is our visual proof of concept for the first film in <em>The Human Thread</em>, a proposed 120-year American historical saga. It begins with the Lewis and Clark expedition and places Sacagawea, her infant son, York, and their fellow travelers within the vast landscapes and human relationships that shaped the journey.</p>
+  <p>Storyforge Imaginarium created this film for a National Geographic Society storytelling grant proposal. We share the Society’s interest in stories that illuminate the wonder of our world and encourage audiences to consider the people and living landscapes behind familiar history. The trailer demonstrates our studio-based cinematic approach; the proposed feature would pair historical research with consultation and transparent identification of dramatized scenes.</p>
+  <p>Our ambition is a feature-length, 4K, large-format-ready film, with an initial IMAX theatrical release and subsequent streaming distribution pursued through future exhibition and licensing agreements. These release plans are aspirations, not confirmed partnerships or National Geographic Society commitments. Later independently developed chapters would explore the fur trade, the loss of bison herds, mining's effects on western watersheds, and efforts to restore what remains.</p>
+  <p style="font-size:14px;color:#cccccc;margin-bottom:0">An independently produced visual proof of concept by Jeff Jones and Storyforge Imaginarium. <a href="https://youtu.be/H8l7OPCfFs0" target="_blank" rel="noopener noreferrer">Watch the trailer on YouTube</a></p>
+    </details>
+  </div>
 
   <div class="video" id="afirefightermemoir">
     <h3>A Firefighter Memoir: The True Life Story of David Mieras</h3>
