@@ -56,7 +56,7 @@ const laneX=i=>150+105*i;
 function intro(level){
  nextWeave=dipUntil=weave=0;n=level;t=guard=hit=cycle=spawn=sent=attack=hitClock=roll=rows=block=counter=impact=0;truck=9;
  hp=n===3?carry:100;boss={hp:160};phase=3;hand=1;ko=0;firstBell=0;
- flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=24;rpg=6;mode=0;
+ snow.clearRect(0,0,720,600);piles.length=0;flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=24;rpg=6;mode=0;
  if(n===1)kills=0;
  total=remaining=(n===2?144:84)-kills;lane=2;hero={x:360,y:485};goal={...hero};
  ramps=[];jump=null;score=lean=bonus=burst=0;fuel=0;fly=false;jingle=30;juice=200;
@@ -183,6 +183,48 @@ mobs=mobs.filter(a=>!victims.includes(a));tone(550);
 if(!rpg)mode=0;else if(!ammoMG)mode=1}
 const bay={x:360,y:414},siegeCenter={x:360,y:395};
 const drones=['mg','rpg'].map(k=>{let img=new Image();img.src=k+'-drone.png';return img});
+// Bake each hit once, in impact order, below all active units.
+const battlefield=document.createElement('canvas');
+battlefield.width=1440;battlefield.height=1200;
+const snow=battlefield.getContext('2d'),piles=[];
+snow.scale(2,2);
+function leaveRemains(a,rocket){
+ const depth=piles.filter(p=>dist(a,p)<48).length;
+ piles.push({x:a.x,y:a.y});
+ const seed=piles.length*13+a.offset;
+ const noise=i=>.5+.5*Math.sin(seed+i*17.31);
+ const x=clamp(a.x,34,686),y=Math.max(24,a.y-Math.min(depth,5)*6);
+ function stain(u,v,r,h,color){
+  snow.fillStyle=color;snow.beginPath();snow.ellipse(u,v,r,h,0,0,Math.PI*2);snow.fill()
+ }
+ snow.save();snow.translate(x,y);
+ stain(0,5,32,12,'#13253785');
+ stain(0,4,rocket?28:19,10,'#811526c9');
+ for(let i=0;i<(rocket?48:15);i++){
+  const d=(rocket?55:32)*noise(i);
+  stain(d*Math.cos(i*2.4),d*.7*Math.sin(i*2.4),.6+noise(i+5)*2.3,1+noise(i+2),'#98172acf')
+ }
+ const frame=(seed%6+6)%6;
+ function piece(dx,dy,angle,lo,hi){
+  snow.save();snow.translate(dx,dy);snow.rotate(angle);snow.scale(a.facing,.83);
+  snow.translate(0,-(lo+hi)/2);
+  snow.beginPath();snow.rect(-37,lo,74,hi-lo);snow.clip();
+  snow.shadowColor='#071427bf';snow.shadowBlur=7;snow.shadowOffsetY=4;
+  if(lycanSheet.naturalWidth===768)snow.drawImage(lycanSheet,frame%3*256,Math.floor(frame/3)*256,256,256,-37,-37,74,74);
+  else snow.drawImage(strideSheet,frame*160,0,160,168,-37,-37,74,74);
+  snow.shadowBlur=0;snow.shadowOffsetY=0;
+  if(lo<0)for(const [u,v] of [[1,-16],[7,-11],[-4,-10],[0,-5]]){
+   stain(u,v,3.4,3.8,'#b61424');stain(u,v,1.6,2,'#460915')
+  }
+  snow.restore()
+ }
+ const tilt=(noise(2)-.5)*.85+(seed%2?1:-1)*1.57;
+ if(rocket){
+  piece(-10,0,tilt,-37,6);
+  piece(22,10+noise(4)*12,-tilt+noise(7),6,37);
+ }else piece(0,0,tilt,-37,37);
+ snow.restore()
+}
 let flights=[];
 function advanceFlights(dt){
  for(const f of flights){
@@ -198,6 +240,7 @@ function advanceFlights(dt){
    f.fire+=dt;
    if(!f.rocket&&Math.floor(last*15)!==Math.floor(f.fire*15))tone(325);
    if(f.fire>=(f.rocket?.23:.22)){
+    for(const a of f.victims)leaveRemains(a,f.rocket);
     f.impact=0;kills+=f.victims.length;tone(f.rocket?65:220)
    }
   }
@@ -213,9 +256,9 @@ function drawFlights(){
   g.save();
   g.globalAlpha=clamp(1.6-age*2.4,0,1);
   for(const a of f.victims){
-   if(!f.rocket||f.impact==null)walkingLycan(a);
+   if(f.impact==null)walkingLycan(a);
    if(f.impact==null){ring(a.x,a.y,33,'#ffd67baa',1.6)}
-   if(!f.rocket&&f.fire!=null){
+   if(!f.rocket&&f.fire!=null&&f.impact==null){
     for(let j=0;j<Math.min(4,Math.floor(f.fire*20));j++){
      const x=a.x+[-6,3,-1,7][j],y=a.y+[-12,-8,-2,-15][j];
      dot(x,y,3.6,'#aa1020');dot(x,y,1.7,'#430714')
@@ -433,6 +476,7 @@ function siegeYard(){
  const bg=A.yard||meadow;
  if(bg.naturalWidth)g.drawImage(bg,0,0,720,600);
  else box(0,0,720,600,'#467692');
+ if(piles.length)g.drawImage(battlefield,0,0,720,600);
  haze(358,487,285,68,'#051331ed');
  if(works.naturalWidth){
   for(const x of [327,362,396]){
