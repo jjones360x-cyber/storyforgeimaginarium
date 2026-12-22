@@ -103,7 +103,7 @@ const chargedWolf=new Image();chargedWolf.src='charged-wolf.webp';
 let crashes=0,roadFX=[],sortie=null,crashDelay=0;
 function stopWolf(a,kind){
  a.hp=0;score+=kind==='jump'?5:1;
- roadFX.push({...a,kind,age:0});
+ roadFX.push({...a,kind,age:0,floorY:a.y-roll});
  if(kind==='shock')tone(1150)
 }
 function sendJingle(d){
@@ -176,15 +176,17 @@ function drawRoadFX(){
  }
 }
 function drive(d){
- for(const a of roadFX){a.age+=d;a.y+=d*(a.kind==='shock'&&a.age<.55?95:135)}
- roadFX=roadFX.filter(a=>a.y<670);
+ for(const a of roadFX)a.age+=d;
  if(crashes>=3){if((crashDelay-=d)<=0)end(false);return}
 
  let last=fly;burst=bursts.filter(v=>v<=t).length;
  fuel=burst?Math.max(0,bursts[burst-1]+5-t):0;fly=fuel>0;
  if(fly&&!last){tone(710);say('Boost '+burst+' of 3! Ram through the pack.')}
  const speed=fly?385:225,step=speed*d;
- roll+=step;hitClock-=d;bonus-=d;repeatIn-=d;
+ roll+=step;
+ for(const a of roadFX)a.y=a.floorY+roll;
+ roadFX=roadFX.filter(a=>a.y<670);
+ hitClock-=d;bonus-=d;repeatIn-=d;
  if(held.size&&repeatIn<=0){act([...held.values()].at(-1).i);repeatIn=.19}
  const dx=laneX(lane)-hero.x;
  lean+=(clamp(dx/34,-1,1)-lean)*Math.min(1,d*12);
@@ -196,7 +198,7 @@ function drive(d){
 
   for(let i=0;i<count;i++){
    let col=cols.splice(Math.floor(Math.random()*cols.length),1)[0];
-   let a={x:laneX(col),y:-35,travel:0,offset:remaining*5,facing:col>2?-1:1,hp:2};
+   let a={col,x:laneX(col),y:-35,travel:0,offset:remaining*5,facing:col>2?-1:1,hp:2};
    if(i===0&&rampIndex>=0){
     a.target=true;a.y=-235;
     ramps.push({x:a.x,y:-35,target:a})
@@ -206,6 +208,20 @@ function drive(d){
   if([12,28,44].includes(rows))food.push({x:laneX(cols[0]),y:-30})
  }
  for(let a of [...mobs,...food,...ramps]){a.y+=step;a.travel=(a.travel||0)+step}
+ // Commit once after entering the aisle. Reserve the destination until the row clears.
+ for(const a of mobs){
+  if(a.target||a.col==null||a.y<80)continue;
+  if(a.dest==null){
+   const dir=Math.sign(Math.round((hero.x-150)/105)-a.col);
+   const next=a.col+dir;
+   const blocked=mobs.some(b=>b!==a&&Math.abs(b.y-a.y)<90&&(b.col===next||b.dest===next))
+     ||[...ramps,...food].some(b=>Math.abs(b.y-a.y)<90&&b.x===laneX(next));
+   a.dest=blocked?a.col:next;
+   if(a.dest!==a.col)a.facing=dir
+  }
+  const u=clamp((a.y-80)/145,0,1);
+  a.x=laneX(a.col)+(a.dest-a.col)*105*u*u*(3-2*u)
+ }
  food=food.filter(a=>{if(dist(hero,a)<48){hp=Math.min(100,hp+10);tone(700);return false}return a.y<630});
  ramps=ramps.filter(a=>{
   if(!jump&&Math.abs(a.x-hero.x)<46&&a.y>=hero.y-12&&a.y<hero.y+16){
