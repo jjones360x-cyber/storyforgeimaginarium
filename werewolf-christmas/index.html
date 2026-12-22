@@ -62,7 +62,7 @@ function intro(level){
  if(n===1)breaches=kills=0;
  total=remaining=n===2?2*(144-kills):84-kills;lane=2;hero={x:360,y:485};goal={...hero};
  if(n===2){switchersLeft=total/2;eligibleLeft=total-rampRows.length}
- boostTime=boostCount=0;crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=cocoaTime=cocoaGain=0;jingle=30;juice=200;
+ boostTime=boostCount=0;crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=cocoaTime=cocoaGain=0;jingle=30;juice=200;nextShot=0;
  $('actions').innerHTML='';
  let labels=[[],['MG','RPG'],['◀ Left','Right ▶'],['Punch','Block']][n];
  labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;bind(b,i);$('actions').append(b)});
@@ -85,6 +85,8 @@ function act(i){
  boss.hp=Math.max(0,boss.hp-(counter>0?16:8));
  if(!boss.hp){ko=.85;counter=0;block=0;say('Knockout! Christmas is saved.')}
 }
+const shotPattern=[-400,0,400];
+let nextShot=0;
 const boosts=[12,34,56];
 let boostTime=0,boostCount=0,switchersLeft=0,eligibleLeft=0;
 const waveCount=96, rampRows=[9,41,71];
@@ -245,7 +247,7 @@ function drive(d){
   jump=null
  }
  if(cycle<=0&&juice&&mobs.some(a=>a.y<440)){
-  balls.push({x:hero.x,y:420,vx:juice%4===0?400:juice%4===2?-400:0,life:1.05});juice--;cycle=.40;tone(180)
+  balls.push({x:hero.x,y:420,vx:shotPattern[nextShot],life:1.05});nextShot=(nextShot+1)%shotPattern.length;juice--;cycle=.40;tone(180)
  }
  for(let b of balls){b.y-=520*d;b.x+=b.vx*d;b.life-=d;if(b.x<100||b.x>620)b.vx*=-1;
   for(let a of mobs)if(!a.target&&!a.claimed&&a.hp>0&&dist(a,b)<34){if(--a.hp===0)stopWolf(a,'shock');b.life=0;break}}
