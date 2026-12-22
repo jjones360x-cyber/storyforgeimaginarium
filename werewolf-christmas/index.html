@@ -67,7 +67,7 @@ function intro(level){
  labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;bind(b,i);$('actions').append(b)});
  panel('NORTH POLE SIEGE   /   0'+n,['','Hold the docks','Pallet jack express','Bare knuckles'][n],
  ['','Two wolves reaching the factory ends the siege. Stop at least 16 using both weapons. 12 MG shots and 7 rockets.',
- total+' wolves in 96 waves. Each ordinary crash costs 50 HP. Three automatic jetpack bursts let you ram safely. Land on wolves from teal ramps for +5. Hot chocolate restores 50 HP.',
+ total+' wolves in 96 waves. Each ordinary crash costs 20 HP. Three automatic jetpack bursts let you ram safely. Land on wolves from teal ramps for +5. Hot chocolate restores up to 40 HP.',
  'Two unblocked hits knock Santa out. Hold Punch on gold. Hold Block on red, then release it and punch back for double damage.'][n],
  ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Protect the factory! Two breaches and we lose.','Dodge until the flames kick in. Jingle attacks automatically!','Punch on gold. Hold Block on red.'][n])})
 }
@@ -229,7 +229,7 @@ function drive(d){
   const u=clamp((a.y-80)/145,0,1);
   a.x=laneX(a.col)+(a.dest-a.col)*105*u*u*(3-2*u)
  }
- food=food.filter(a=>{if(dist(hero,a)<48){cocoaGain=Math.min(100-hp,50);hp+=cocoaGain;cocoaTime=1.45;say(cocoaGain?'Hot chocolate! +50 HP.':'Hot chocolate! Already at full health.');tone(cocoaGain?940:700);return false}return a.y<630});
+ food=food.filter(a=>{if(dist(hero,a)<48){cocoaGain=Math.min(100-hp,40);hp+=cocoaGain;cocoaTime=1.45;say(cocoaGain?'Hot chocolate! +'+cocoaGain+' HP.':'Hot chocolate! Already at full health.');tone(cocoaGain?940:700);return false}return a.y<630});
  ramps=ramps.filter(a=>{
   if(!jump&&Math.abs(a.x-hero.x)<46&&a.y>=hero.y-12&&a.y<hero.y+16){
    jump=a;lane=Math.round((a.x-150)/105);tone(520);return false
@@ -250,8 +250,8 @@ function drive(d){
   if(a.hp<=0||a.claimed||jump||dist(a,hero)>=52)continue;
   stopWolf(a,'ram');
   if(!boostTime){
-   hp=Math.max(0,hp-50);hit=.18;tone(90);
-   say(hp?'50 HP left! Grab hot chocolate.':'Pallet jack down!');
+   hp=Math.max(0,hp-20);hit=.18;tone(90);
+   say(hp?hp+' HP left! Grab hot chocolate.':'Pallet jack down!');
    if(!hp){crashDelay=.8;break}
   }
  }
@@ -609,16 +609,16 @@ for(const a of ramps){
  }
  g.restore();
  drawJingle();
- // Two halves, one per collision.
+ // Five segments, one per collision.
  box(98,0,524,48,'#03111df5');
  label('♥ SANTA',163,31,22);
  box(225,9,385,29,'#4d2332');
  box(225,9,385*hp/100,29,hp>50?'#32df98':'#ff524e');
- box(416,9,4,29,'#071d2c');
+ for(let i=1;i<5;i++)box(223+77*i,9,4,29,'#071d2c');
  if(cocoaTime>0){
   g.save();g.globalAlpha=Math.min(1,cocoaTime*4);
   g.strokeStyle='#edffae';g.lineWidth=4;g.strokeRect(224,8,387,31);
-  box(250,51,275,42,'#032e27ee');label(cocoaGain?'COCOA  +50 HP':'FULL HEALTH',387,80,24);
+  box(250,51,275,42,'#032e27ee');label(cocoaGain?'COCOA  +'+cocoaGain+' HP':'FULL HEALTH',387,80,24);
   g.restore()
  }else if(bonus>0){box(245,51,230,42,'#042637ed');label('LANDING  +5',360,80,25)}
  box(100,595,520,5,'#172735');box(100,595,520*Math.min(1,t/70),5,'#61ffd5');
