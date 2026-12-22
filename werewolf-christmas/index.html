@@ -60,14 +60,14 @@ function intro(level){
  hp=100;boss={hp:160};phase=3;hand=1;ko=0;firstBell=0;
  snow.clearRect(0,0,720,600);piles.length=0;flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=mgSupply;rpg=rocketSupply;mode=0;
  if(n===1)kills=0;
- total=remaining=(n===2?144:84)-kills;lane=2;hero={x:360,y:485};goal={...hero};
+ total=remaining=n===2?2*(144-kills):84-kills;lane=2;hero={x:360,y:485};goal={...hero};
  crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=burst=0;fuel=0;fly=false;jingle=30;juice=200;
  $('actions').innerHTML='';
  let labels=[[],['MG','RPG'],['◀ Left','Right ▶'],['Punch','Block']][n];
  labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;bind(b,i);$('actions').append(b)});
  panel('NORTH POLE SIEGE   /   0'+n,['','Hold the docks','Pallet jack express','Bare knuckles'][n],
  ['','Stop 16 wolves before the last truck leaves. Use both weapons. You have 12 MG shots and 7 rockets. Empty weapons switch automatically.',
- total+' wolves. Each ordinary crash costs 50 HP. Smash wolves safely during boosts or land on them from teal ramps for +5. Hot chocolate restores 50 HP.',
+ total+' wolves in 96 waves. Each ordinary crash costs 50 HP. Smash wolves safely during boosts or land on them from teal ramps for +5. Hot chocolate restores 50 HP.',
  'Two unblocked hits knock Santa out. Hold Punch on gold. Hold Block on red, then release it and punch back for double damage.'][n],
  ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Tap wolves. We’ll load and ship the trucks.','Dodge until boost. Jingle attacks automatically!','Punch on gold. Hold Block on red.'][n])})
 }
@@ -84,7 +84,7 @@ function act(i){
  boss.hp=Math.max(0,boss.hp-(counter>0?16:8));
  if(!boss.hp){ko=.85;counter=0;block=0;say('Knockout! Christmas is saved.')}
 }
-const bursts=[12,34,56], rampRows=[5,21,36];
+const bursts=[12,34,56], waveCount=96, rampRows=[9,41,71];
 let ramps,jump,score,lean,bonus,held=new Map(),repeatIn=0,ko,burst;
 function release(id){
  const h=held.get(id);if(h){held.delete(id);h.b.removeAttribute('data-down')}
@@ -194,8 +194,9 @@ function drive(d){
  lean+=(clamp(dx/34,-1,1)-lean)*Math.min(1,d*12);
  hero.x+=clamp(dx,-590*d,590*d);
  if(spawn<=0&&remaining){
-  rows++;spawn+=1.45;
-  const cols=[0,1,2,3,4],count=Math.ceil(remaining/(49-rows));
+  rows++;spawn+=69.6/waveCount;
+  const cols=[0,1,2,3,4].filter(col=>!mobs.some(a=>a.target&&a.col===col&&Math.abs(a.y+35)<90));
+  const count=Math.ceil(remaining/(waveCount+1-rows));
   const rampIndex=rampRows.indexOf(rows);
 
   for(let i=0;i<count;i++){
@@ -207,7 +208,7 @@ function drive(d){
    }
    mobs.push(a);remaining--
   }
-  if([12,28,44].includes(rows))food.push({x:laneX(cols[0]),y:-30})
+  if([23,55,87].includes(rows))food.push({x:laneX(cols[0]),y:-30})
  }
  for(let a of [...mobs,...food,...ramps]){a.y+=step;a.travel=(a.travel||0)+step}
  // Commit once after entering the aisle. Reserve the destination until the row clears.
@@ -746,4 +747,3 @@ if(n===1){
 function loop(now){if(running)tick(Math.min(.05,(now-prev)/1000));prev=now;draw();requestAnimationFrame(loop)}
 intro(1);requestAnimationFrame(loop)
 </script>
-
