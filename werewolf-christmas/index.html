@@ -48,25 +48,27 @@ function panel(a,b,s,button,fn){stop();$('panel').style.backgroundImage='linear-
 function run(){try{audio??=new AudioContext();audio.resume()}catch{}running=true;$('pause').disabled=false;$('actions').hidden=false;$('panel').hidden=true;prev=performance.now();$('studio').open=false}
 $('pause').onclick=()=>{if(running)panel('HOLD','Paused','Your shift is on hold.','Resume',run)}
 document.onvisibilitychange=()=>{if(document.hidden&&running)$('pause').onclick()}
-let kills=0,carry=100,fuel,fly,ride,ammoMG,rpg,juice,balls,food,auto,attack,air,jacks,combo,heals,hitClock;
+const mgSupply=12,rocketSupply=7,stopGoal=16;
+function defended(){return kills>=stopGoal&&ammoMG<mgSupply&&rpg<rocketSupply}
+let kills=0,fuel,fly,ride,ammoMG,rpg,juice,balls,food,auto,attack,air,jacks,combo,heals,hitClock;
 const art=['santa','jingle','factory','boss','wolf','thunder','boxer','fist','fighter','freight','rider'].map(k=>{let a=new Image();a.src=k+'.webp';return a});
 const ready=i=>art[i].naturalWidth>0;
 let lane,roll,rows,total,clock,hand,block,counter,impact,firstBell;
 const laneX=i=>150+105*i;
 function intro(level){
  nextWeave=dipUntil=weave=0;n=level;t=guard=hit=cycle=spawn=sent=attack=hitClock=roll=rows=block=counter=impact=0;truck=9;
- hp=n===3?carry:100;boss={hp:160};phase=3;hand=1;ko=0;firstBell=0;
- snow.clearRect(0,0,720,600);piles.length=0;flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=24;rpg=6;mode=0;
+ hp=100;boss={hp:160};phase=3;hand=1;ko=0;firstBell=0;
+ snow.clearRect(0,0,720,600);piles.length=0;flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=mgSupply;rpg=rocketSupply;mode=0;
  if(n===1)kills=0;
  total=remaining=(n===2?144:84)-kills;lane=2;hero={x:360,y:485};goal={...hero};
- crashes=crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=burst=0;fuel=0;fly=false;jingle=30;juice=200;
+ crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=burst=0;fuel=0;fly=false;jingle=30;juice=200;
  $('actions').innerHTML='';
  let labels=[[],['MG','RPG'],['◀ Left','Right ▶'],['Punch','Block']][n];
  labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;bind(b,i);$('actions').append(b)});
  panel('NORTH POLE SIEGE   /   0'+n,['','Hold the docks','Pallet jack express','Bare knuckles'][n],
- ['','Tap wolves to stop at least 3. Trucks leave automatically every 5 seconds. Stop more wolves for an easier ride inside.',
- total+' wolves. Three unboosted crashes end the ride. Smash wolves safely during boosts or land on them from teal ramps for +5. Cocoa restores 10 HP.',
- 'Hold Punch on gold. Hold Block on red, then release it and punch back for double damage.'][n],
+ ['','Stop 16 wolves before the last truck leaves. Use both weapons. You have 12 MG shots and 7 rockets. Empty weapons switch automatically.',
+ total+' wolves. Each ordinary crash costs 50 HP. Smash wolves safely during boosts or land on them from teal ramps for +5. Hot chocolate restores 50 HP.',
+ 'Two unblocked hits knock Santa out. Hold Punch on gold. Hold Block on red, then release it and punch back for double damage.'][n],
  ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Tap wolves. We’ll load and ship the trucks.','Dodge until boost. Jingle attacks automatically!','Punch on gold. Hold Block on red.'][n])})
 }
 function act(i){
@@ -100,7 +102,7 @@ function bind(b,i){
  b.onclick=e=>{if(e.detail===0)act(i)}
 }
 const chargedWolf=new Image();chargedWolf.src='charged-wolf.webp';
-let crashes=0,roadFX=[],sortie=null,crashDelay=0;
+let roadFX=[],sortie=null,crashDelay=0;
 function stopWolf(a,kind){
  a.hp=0;score+=kind==='jump'?5:1;
  roadFX.push({...a,kind,age:0,floorY:a.y-roll});
@@ -177,7 +179,7 @@ function drawRoadFX(){
 }
 function drive(d){
  for(const a of roadFX)a.age+=d;
- if(crashes>=3){if((crashDelay-=d)<=0)end(false);return}
+ if(hp<=0){if((crashDelay-=d)<=0)end(false);return}
 
  let last=fly;burst=bursts.filter(v=>v<=t).length;
  fuel=burst?Math.max(0,bursts[burst-1]+5-t):0;fly=fuel>0;
@@ -222,7 +224,7 @@ function drive(d){
   const u=clamp((a.y-80)/145,0,1);
   a.x=laneX(a.col)+(a.dest-a.col)*105*u*u*(3-2*u)
  }
- food=food.filter(a=>{if(dist(hero,a)<48){hp=Math.min(100,hp+10);tone(700);return false}return a.y<630});
+ food=food.filter(a=>{if(dist(hero,a)<48){hp=Math.min(100,hp+50);say('Hot chocolate! Santa at '+hp+' HP.');tone(700);return false}return a.y<630});
  ramps=ramps.filter(a=>{
   if(!jump&&Math.abs(a.x-hero.x)<46&&a.y>=hero.y-12&&a.y<hero.y+16){
    jump=a;lane=Math.round((a.x-150)/105);tone(520);return false
@@ -243,14 +245,14 @@ function drive(d){
   if(a.hp<=0||a.claimed||jump||dist(a,hero)>=52)continue;
   stopWolf(a,'ram');
   if(!fly){
-   crashes++;hit=.18;tone(90);hp=crashes===3?0:Math.max(1,hp-14);
-   say('Crash '+crashes+' of 3. '+(crashes===3?'Pallet jack down!':'Use ramps and boosts!'));
-   if(crashes===3){crashDelay=.8;break}
+   hp=Math.max(0,hp-50);hit=.18;tone(90);
+   say(hp?'50 HP left! Grab hot chocolate.':'Pallet jack down!');
+   if(!hp){crashDelay=.8;break}
   }
  }
  mobs=mobs.filter(a=>a.hp>0&&a.y<640);
- if(crashes>=3)return;
- if(!remaining&&!mobs.length&&!sortie){carry=hp;end(true)}
+ if(hp<=0)return;
+ if(!remaining&&!mobs.length&&!sortie){end(true)}
 }
 function fight(d){
  if(firstBell>0){firstBell-=d;return}
@@ -261,12 +263,12 @@ function fight(d){
  phase-=d;attack-=d;counter-=d;impact-=d;block-=d;
  if(phase<=0){
   if(block>0){counter=1.15;tone(540);say('Blocked! Punch back now.')}
-  else{hurt(14);say('Tap Block during the red warning.')}
+  else{hurt(50);say('Tap Block during the red warning.')}
   phase=2.7;block=0
  }
  if(hp<=0)end(false)
 }
-function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',n===2?'Three crashes. Use a ramp or boost to run wolves over safely.':hp<=0?'Try again. You keep your checkpoint.':'Tap three wolves while the trucks roll out.','Retry level',()=>{intro(n);$('go').click()});return}
+function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',n===2?'Out of energy. Use a ramp or boost to run wolves over safely.':hp<=0?'Try again. You keep your checkpoint.':'Stop 16 wolves using both the MG and RPG.','Retry level',()=>{intro(n);$('go').click()});return}
 stop();let next=n+1;function done(){V.pause();V.onended=V.onerror=null;$('movie').hidden=true;if(next===4)panel('MISSION COMPLETE','Christmas saved','Three trucks dispatched. The North Pole is safe until next Christmas.','Play again',()=>intro(1));else intro(next)}
 if(!A['cut'+next])return done();$('movie').hidden=false;V.src=A['cut'+next];$('skip').onclick=V.onended=V.onerror=done;V.play().catch(()=>{})}
 function line(a,b,color='#ffda73',life=.16){shots.push({x:a.x,y:a.y,X:b.x,Y:b.y,color,life})}
@@ -274,14 +276,16 @@ function nearest(p){return mobs.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0]}
 function move(a,b,d){let h=dist(a,b)||1,k=Math.min(1,d/h);a.x+=(b.x-a.x)*k;a.y+=(b.y-a.y)*k}
 function hurt(v){if(guard>0)return;hp=Math.max(0,hp-v);guard=.55;hit=.18;tone(90)}
 function aim(e){let b=c.getBoundingClientRect(),p={x:(e.clientX-b.left)*720/b.width,y:(e.clientY-b.top)*600/b.height};if(!running)return;if(n===3){act(0);return}if(n===2){lane=clamp(Math.round((p.x-150)/105),0,4);return}
-let w=nearest(p);if(!w||!ammoMG&&!rpg)return;
+let w=nearest(p);if(t>=16.65||!w||!ammoMG&&!rpg)return;
 if(flights.some(f=>f.impact==null&&f.victims.some(a=>dist(a,p)<Math.min(32,dist(w,p)))))return;
 let rocket=mode===1?rpg>0:!ammoMG;if(rocket){rpg--;charge=Math.max(0,charge)+.7}else ammoMG--;
 let victims=mobs.filter(a=>a===w||rocket&&dist(a,w)<128).sort((a,b)=>dist(a,w)-dist(b,w)).slice(0,rocket?4:1);
 // Reserve the selected pack immediately so it cannot breach or take a second hit.
 flights.push({...bay,target:w,victims,rocket});
 mobs=mobs.filter(a=>!victims.includes(a));tone(550);
-if(!rpg)mode=0;else if(!ammoMG)mode=1}
+if(!rpg&&!ammoMG)say('Out of ammo!');
+else if(rocket&&!rpg){mode=0;say('RPG empty. MG ready!')}
+else if(!rocket&&!ammoMG){mode=1;say('MG empty. RPG ready!')}}
 const bay={x:360,y:414},siegeCenter={x:360,y:395};
 const drones=['mg','rpg'].map(k=>{let img=new Image();img.src=k+'-drone.png';return img});
 // Bake each hit once, in impact order, below all active units.
@@ -410,8 +414,8 @@ t+=d;for(let a of shots)a.life-=d;shots=shots.filter(a=>a.life>0);guard-=d;wait-
 if(n===2)return drive(d);
 if(n===3)return fight(d);
 advanceFlights(d);
-if(sent<3&&t>=(sent+1)*5){sent++;truck=0;tone(620);say('Truck '+sent+' away! '+(kills>=3?'Keep thinning the pack.':'Stop '+(3-kills)+' more.'))}
-if(sent===3&&truck>=1.65&&kills>=3&&!flights.some(f=>f.impact==null))return end(true);
+if(sent<3&&t>=(sent+1)*5){sent++;truck=0;tone(620);say('Truck '+sent+' away! '+(defended()?'Keep thinning the pack.':kills>=stopGoal?'Use the MG too!':'Stop '+(stopGoal-kills)+' more.'))}
+if(sent===3&&truck>=1.65&&!flights.some(f=>f.impact==null))return end(defended());
 if(remaining>0&&spawn<=0){
  // Follow the upper perimeter from left forest across the meadow to right forest.
  const start=Math.random()*1028;
@@ -435,7 +439,7 @@ for(let i=0;i<mobs.length;i++)for(let j=0;j<i;j++){
  a.x-=dy/r*push;a.y+=dx/r*push;b.x+=dy/r*push;b.y-=dx/r*push
 }
 mobs=mobs.filter(a=>Math.abs(a.x-360)>197||a.y<322);
-if(!remaining&&!mobs.length&&!flights.length)end(kills>=3)
+if(!remaining&&!mobs.length&&!flights.length)end(defended())
 }}
 function hammer(){return{x:hero.x+48*Math.cos(t*4),y:hero.y+48*Math.sin(t*4)}}
 function box(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
@@ -523,12 +527,32 @@ function walkingLycan(a,awake=true){
  }else g.drawImage(strideSheet,frame*160,0,160,168,-35,-37,70,74);
  g.restore()
 }
+function cocoaMug(a){
+ g.save();g.translate(a.x,a.y);
+ haze(0,0,49,50,'#2ce5ce');ring(0,0,38,'#94ffe7',2);
+ g.lineCap='round';
+ for(let i=-1;i<=1;i++){
+  g.beginPath();g.moveTo(i*9,-13);
+  const sway=Math.sin(t*4+i)*6;
+  g.bezierCurveTo(i*9+sway,-25,i*9-8,-29,i*9+sway,-40);
+  g.lineWidth=3;g.strokeStyle='#ffffffbd';g.stroke()
+ }
+ ring(20,5,11,'#bb1025',7);
+ const red=g.createLinearGradient(-22,0,19,0);
+ red.addColorStop(0,'#9e071c');red.addColorStop(.32,'#ff3e41');red.addColorStop(1,'#b10420');
+ g.fillStyle=red;g.beginPath();g.roundRect(-22,-12,42,38,9);g.fill();
+ box(-22,5,42,9,'#191921');box(-8,3,15,13,'#ffcd50');box(-5,6,9,7,'#242130');
+ g.beginPath();g.ellipse(-1,-11,21,6,0,0,7);g.fillStyle='#542418';g.fill();g.lineWidth=4;g.strokeStyle='white';g.stroke();
+ g.beginPath();g.moveTo(9,-11);g.lineTo(18,-32);g.bezierCurveTo(22,-42,35,-34,30,-26);
+ g.lineWidth=7;g.stroke();g.lineCap='butt';g.setLineDash([5,5]);g.strokeStyle='#ed1025';g.stroke();
+ g.restore()
+}
 function highway(){
  box(0,0,720,600,'#0a1a2b');
  for(let i=0;i<5;i++){let x=laneX(i);box(x-52,0,104,600,i%2?'#26394a':'#2b4051');
  for(let y=roll%100-100;y<600;y+=100){box(x-52,y,4,48,'#8da5b4');box(x-50,y,100,2,'#182a38')}}
  racks();
- for(let a of food){ring(a.x,a.y,34,'#61ffd5',5);label('☕',a.x,a.y+14,42)}
+ for(let a of food)cocoaMug(a);
  drawRoadFX();
  for(const a of mobs)walkingLycan(a);
  for(let b of balls){haze(b.x,b.y,19,19,'#00cfff');dot(b.x,b.y,6,'#aefaff');dot(b.x,b.y,3,'white')}
@@ -666,7 +690,7 @@ function fist(side){
   let w=guarding?316:292-43*reach;
   g.save();g.globalAlpha=alpha;g.translate(x,y);g.scale(side,1);
   g.rotate(guarding?-.09:-.19-.24*reach+.09*Math.sin(2*Math.PI*q));
-  g.drawImage(art[7],-w/2,0,w,w*1.5);if(hp<=40||boss.hp<=60)marks(-w*.035,w*.125,hp<=40?1.15:.76);g.restore()
+  g.drawImage(art[7],-w/2,0,w,w*1.5);if(hp<=50||boss.hp<=60)marks(-w*.035,w*.125,hp<=50?1.15:.76);g.restore()
  }
  if(progress>.14&&progress<.95){pose(progress-.13,.12);pose(progress-.065,.25)}
  pose(progress,1)
@@ -710,11 +734,11 @@ if(n===1)for(let i=0;i<110;i++)box((i*137+t*8)%720,(i*i*17+t*41)%600,3,3,'#fffff
 if(hit>0)box(0,0,720,600,'#ff253844');
 let b=$('actions').children;
 if(n===1){
- $('hud').textContent='AUTO TRUCKS '+sent+'/3  •  STOPS '+kills+' / 3 MIN  •  '+Math.max(0,Math.ceil(16.65-t))+'s';
+ $('hud').textContent='AUTO TRUCKS '+sent+'/3  •  STOPS '+kills+'/16  •  '+Math.max(0,Math.ceil(16.65-t))+'s';
  b[0].textContent='MG × '+ammoMG;b[1].textContent='RPG × '+rpg;
  for(let i=0;i<2;i++){b[i].className=i===mode?'active':'dim';b[i].disabled=i===0?!ammoMG:!rpg}
 }else if(n===2){
- $('hud').textContent='CRASHES '+crashes+'/3 • STOPS '+score+' • JINGLE '+jingle+'\nHP '+hp+' • JUICE '+juice+' • BOOST '+burst+'/3';
+ $('hud').textContent='HP '+hp+'/100 • STOPS '+score+' • JINGLE '+jingle+'\nJUICE '+juice+' • BOOST '+burst+'/3';
 }else{
  $('hud').textContent=ko?'KNOCKOUT':firstBell>0?'GET READY':block>0?'BLOCKING':phase<=1.15?'HOLD BLOCK':'HOLD PUNCH';
  b[0].className=phase<=1.15?'dim':'';b[1].className=phase<=1.15?'hot':''
@@ -722,3 +746,4 @@ if(n===1){
 function loop(now){if(running)tick(Math.min(.05,(now-prev)/1000));prev=now;draw();requestAnimationFrame(loop)}
 intro(1);requestAnimationFrame(loop)
 </script>
+
