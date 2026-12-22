@@ -61,15 +61,16 @@ function intro(level){
  snow.clearRect(0,0,720,600);piles.length=0;flights=[];mobs=[];shots=[];balls=[];food=[];ammoMG=mgSupply;rpg=rocketSupply;mode=0;
  if(n===1)breaches=kills=0;
  total=remaining=n===2?2*(144-kills):84-kills;lane=2;hero={x:360,y:485};goal={...hero};
+ if(n===2){switchersLeft=total/2;eligibleLeft=total-rampRows.length}
  boostTime=boostCount=0;crashDelay=0;roadFX=[];sortie=null;ramps=[];jump=null;score=lean=bonus=cocoaTime=cocoaGain=0;jingle=30;juice=200;
  $('actions').innerHTML='';
  let labels=[[],['MG','RPG'],['◀ Left','Right ▶'],['Punch','Block']][n];
  labels.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;bind(b,i);$('actions').append(b)});
  panel('NORTH POLE SIEGE   /   0'+n,['','Hold the docks','Pallet jack express','Bare knuckles'][n],
  ['','Two wolves reaching the factory ends the siege. Stop at least 16 using both weapons. 12 MG shots and 7 rockets.',
- total+' wolves in 96 waves. Each ordinary crash costs 20 HP. Three automatic jetpack bursts let you ram safely. Land on wolves from teal ramps for +5. Hot chocolate restores up to 40 HP.',
+ total+' wolves in 96 waves. Every crash costs 20 HP, even during boosts. Half the wolves can change lanes. Land on wolves from teal ramps for +5. Hot chocolate restores up to 40 HP.',
  'Two unblocked hits knock Santa out. Hold Punch on gold. Hold Block on red, then release it and punch back for double damage.'][n],
- ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Protect the factory! Two breaches and we lose.','Dodge until the flames kick in. Jingle attacks automatically!','Punch on gold. Hold Block on red.'][n])})
+ ['','Start the siege','Ride the jack','Fists up'][n],()=>{run();if(n===3)firstBell=2;say(['','Protect the factory! Two breaches and we lose.','Dodge even during boosts. Jingle attacks automatically!','Punch on gold. Hold Block on red.'][n])})
 }
 function act(i){
  if(!running)return;
@@ -85,7 +86,7 @@ function act(i){
  if(!boss.hp){ko=.85;counter=0;block=0;say('Knockout! Christmas is saved.')}
 }
 const boosts=[12,34,56];
-let boostTime=0,boostCount=0;
+let boostTime=0,boostCount=0,switchersLeft=0,eligibleLeft=0;
 const waveCount=96, rampRows=[9,41,71];
 let ramps,jump,score,lean,bonus,held=new Map(),repeatIn=0,ko;
 function release(id){
@@ -185,7 +186,7 @@ function drive(d){
 
  cocoaTime=Math.max(0,cocoaTime-d);
  if(boostCount<boosts.length&&t>=boosts[boostCount]){
-  boostCount++;tone(710);say('Jetpack '+boostCount+'/3! Ram through the pack.')
+  boostCount++;tone(710);say('Jetpack '+boostCount+'/3! Keep dodging!')
  }
  boostTime=boostCount?Math.max(0,boosts[boostCount-1]+5-t):0;
  const step=(boostTime>0?385:225)*d;
@@ -209,15 +210,19 @@ function drive(d){
    if(i===0&&rampIndex>=0){
     a.target=true;a.y=-235;
     ramps.push({x:a.x,y:-35,target:a})
+   }else{
+    // Sample without replacement so exactly half of the full pack can switch.
+    a.canSwitch=Math.random()*eligibleLeft<switchersLeft;
+    eligibleLeft--;if(a.canSwitch)switchersLeft--
    }
    mobs.push(a);remaining--
   }
-  if([23,55,87].includes(rows))food.push({x:laneX(cols[0]),y:-30})
+  if([19,42,65,88].includes(rows))food.push({x:laneX(cols[Math.floor(Math.random()*cols.length)]),y:-30})
  }
  for(let a of [...mobs,...food,...ramps]){a.y+=step;a.travel=(a.travel||0)+step}
  // Commit once after entering the aisle. Reserve the destination until the row clears.
  for(const a of mobs){
-  if(a.target||a.col==null||a.y<80)continue;
+  if(!a.canSwitch||a.col==null||a.y<80)continue;
   if(a.dest==null){
    const dir=Math.sign(Math.round((hero.x-150)/105)-a.col);
    const next=a.col+dir;
@@ -240,7 +245,7 @@ function drive(d){
   jump=null
  }
  if(cycle<=0&&juice&&mobs.some(a=>a.y<440)){
-  balls.push({x:hero.x,y:420,vx:juice%4===0?400:juice%4===2?-400:0,life:1.05});juice--;cycle=.32;tone(180)
+  balls.push({x:hero.x,y:420,vx:juice%4===0?400:juice%4===2?-400:0,life:1.05});juice--;cycle=.40;tone(180)
  }
  for(let b of balls){b.y-=520*d;b.x+=b.vx*d;b.life-=d;if(b.x<100||b.x>620)b.vx*=-1;
   for(let a of mobs)if(!a.target&&!a.claimed&&a.hp>0&&dist(a,b)<34){if(--a.hp===0)stopWolf(a,'shock');b.life=0;break}}
@@ -249,11 +254,9 @@ function drive(d){
  for(let a of mobs){
   if(a.hp<=0||a.claimed||jump||dist(a,hero)>=52)continue;
   stopWolf(a,'ram');
-  if(!boostTime){
-   hp=Math.max(0,hp-20);hit=.18;tone(90);
-   say(hp?hp+' HP left! Grab hot chocolate.':'Pallet jack down!');
-   if(!hp){crashDelay=.8;break}
-  }
+  hp=Math.max(0,hp-20);hit=.18;tone(90);
+  say(hp?hp+' HP left! Grab hot chocolate.':'Pallet jack down!');
+  if(!hp){crashDelay=.8;break}
  }
  mobs=mobs.filter(a=>a.hp>0&&a.y<640);
  if(hp<=0)return;
@@ -273,7 +276,7 @@ function fight(d){
  }
  if(hp<=0)end(false)
 }
-function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',n===1&&breaches>=2?'Two wolves breached the Gigafactory. Hit the closest packs first!':n===2?'Out of energy. Use a ramp or boost to run wolves over safely.':hp<=0?'Try again. You keep your checkpoint.':'Stop 16 wolves using both the MG and RPG.','Retry level',()=>{intro(n);$('go').click()});return}
+function end(win){if(!win){panel('SHIFT FAILED','Try that shift again',n===1&&breaches>=2?'Two wolves breached the Gigafactory. Hit the closest packs first!':n===2?'Out of energy. Use a ramp to run wolves over safely.':hp<=0?'Try again. You keep your checkpoint.':'Stop 16 wolves using both the MG and RPG.','Retry level',()=>{intro(n);$('go').click()});return}
 stop();let next=n+1;function done(){V.pause();V.onended=V.onerror=null;$('movie').hidden=true;if(next===4)panel('MISSION COMPLETE','Christmas saved','Three trucks dispatched. The North Pole is safe until next Christmas.','Play again',()=>intro(1));else intro(next)}
 if(!A['cut'+next])return done();$('movie').hidden=false;V.src=A['cut'+next];$('skip').onclick=V.onended=V.onerror=done;V.play().catch(()=>{})}
 function line(a,b,color='#ffda73',life=.16){shots.push({x:a.x,y:a.y,X:b.x,Y:b.y,color,life})}
