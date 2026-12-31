@@ -197,7 +197,9 @@ a:focus-visible { outline: 3px solid #f5b400; outline-offset: 5px; }
 .promo-feature { display:grid; grid-template-columns:minmax(0,1fr) minmax(240px,340px); gap:32px; align-items:center; padding:30px; margin:32px 0; border:1px solid #b78b4d; border-radius:10px; background:linear-gradient(135deg,#111820,#070e19); }
 .turnaround-example { grid-column:1 / -1; min-width:0; border-top:1px solid #b78b4d; padding-top:24px; }
 .turnaround-example h3 { margin:0; color:#f3d19a; font-size:clamp(22px,3vw,32px); }
-.turnaround-example .promo-video { aspect-ratio:16 / 9; }
+#afterglow-performance { aspect-ratio:16 / 9; min-width:0; scroll-margin-top:24px; }
+@media(max-width:740px){ #afterglow-performance { margin-bottom:24px; } }
+.turnaround-example a:not(.cta) { color:#ffda99; }
 .turnaround-example .cta { box-sizing:border-box; }
 .promo-feature h2 { margin-top:0; font-size:clamp(28px,4vw,46px); line-height:1.15; color:#f3d19a; }
 .promo-video { width:100%; aspect-ratio:4 / 5; border-radius:6px; overflow:hidden; background:#000; } .promo-video iframe { display:block; width:100%; height:100%; border:0; } .promo-feature img { display:block; width:100%; height:auto; border-radius:6px; }
@@ -271,7 +273,7 @@ a:focus-visible { outline: 3px solid #f5b400; outline-offset: 5px; }
 <nav class="nav" aria-label="Main navigation"><a href="/">Home</a><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html" class="active">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/process.html" class="login-btn">START A PROJECT</a></nav>
 
 <main>
-<section class="ag"><div class="row"><a href="/afterglow-lounge.html"><img src="/afterglow-trio.webp" alt="Three vocalists performing with a jazz quartet under the Afterglow Lounge neon sign"></a><div><p class="tag">Original music for film</p><h2>The Afterglow Lounge</h2><p>DJ Captain Sharky is Storyforge Imaginarium’s house music engineer. He creates every film soundtrack using music made for that project or drawn from our growing Afterglow Lounge library. We never use stock music or license outside tracks.</p><p>Our library now spans over ten hours, from Christmas EDM to smooth jazz.</p><a href="/afterglow-lounge.html">Hear The AI Renaissance preview →</a></div></div></section>
+<section class="ag"><div class="row"><div class="promo-video" id="afterglow-performance"><iframe src="https://www.youtube.com/embed/jQq5t3gBpvo?playsinline=1" title="Three, Two, One… HAPPY NEW YEAR! by DJ Captain Sharky at the Afterglow Lounge" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><div><p class="tag">Original music for film</p><h2>The Afterglow Lounge</h2><p>DJ Captain Sharky is Storyforge Imaginarium’s house music engineer. He creates every film soundtrack using music made for that project or drawn from our growing Afterglow Lounge library. We never use stock music or license outside tracks.</p><p>Our library now spans over ten hours, from Christmas EDM to smooth jazz.</p><a href="/afterglow-lounge.html">Hear The AI Renaissance preview →</a></div></div></section>
 <section class="promo-feature" aria-labelledby="turnaround-heading">
  <div>
   <p class="eyebrow">Signature Single · For Established Recording Artists</p>
@@ -284,7 +286,7 @@ a:focus-visible { outline: 3px solid #f5b400; outline-offset: 5px; }
  <div class="turnaround-example">
   <h3>24-Hour Turnaround Example</h3>
   <p>We produced the music video for <strong>Three, Two, One… HAPPY NEW YEAR!</strong> in 24 hours. Watch Valentina, Simone and Claire perform at the Afterglow Lounge in this bonus track from DJ Captain Sharky’s album <em>The AI Renaissance</em>.</p>
-  <div class="promo-video"><iframe src="https://www.youtube.com/embed/jQq5t3gBpvo" title="Three, Two, One… HAPPY NEW YEAR! by DJ Captain Sharky at the Afterglow Lounge" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+  <a href="#afterglow-performance">Watch the performance at the top of this page ↑</a><br>
   <a class="cta" href="https://calendly.com/jeffjones15/storyforge-discovery-call" target="_blank" rel="noopener noreferrer">Book a Music Video Consultation</a>
  </div>
 </section>
