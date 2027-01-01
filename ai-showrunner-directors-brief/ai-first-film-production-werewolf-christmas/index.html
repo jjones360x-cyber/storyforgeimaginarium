@@ -234,7 +234,46 @@ main{max-width:850px;margin:0 auto} .eyebrow{color:#f5b400;font-weight:bold;lett
 <p>Every new take still cost time and money. I had to choose which ones were worth it. What changed was how often I could make that choice after I’d seen the scene.</p>
 <p>I’ll cut a scene because a movie plays better without it. I’d hate to cut it because I couldn’t find a warehouse with a roof I was allowed to destroy.</p>
 <p><a class="cta" href="https://youtu.be/jshzFCKynFE">Watch Werewolf Christmas</a></p>
-</article><section class="article-card" id="story-motion-cta" style="margin:40px 0;padding:28px;border:1px solid #444;border-radius:8px;background:#1a1a1a;">
+</article>
+
+<section class="article-card" id="newsletter-signup" style="margin-top:40px;">
+  <h2>Get the AI Showrunner Brief</h2>
+  <p>New articles on AI filmmaking, book-to-screen, and production. No spam — just the brief when something new goes up.</p>
+  <form id="showrunner-form" action="https://script.google.com/macros/s/AKfycbwWPgjKTvuPxzhKf1jjOMKLJy9PMpo_Y6P7N-t-Lga-lXOGoNPNgK64guMdxraTfkCyXw/exec" method="POST" style="display:grid;gap:12px;max-width:480px;">
+    <input type="text" name="name" placeholder="Your name" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <input type="email" name="email" placeholder="Email address" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <input type="text" name="company" placeholder="Company (optional)" style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <select name="howHeard" required style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+      <option value="" disabled selected>How did you hear about us?</option>
+      <option value="LinkedIn">LinkedIn</option>
+      <option value="YouTube">YouTube</option>
+      <option value="Facebook">Facebook</option>
+      <option value="X">X</option>
+      <option value="Other">Other website</option>
+    </select>
+    <input type="text" name="sourceDetails" placeholder="If other, which website?" style="padding:12px;border-radius:4px;border:1px solid #333;background:#111;color:#fff;">
+    <button type="submit" class="cta" style="margin-top:8px;border:none;cursor:pointer;">Subscribe</button>
+  </form>
+  <p id="form-message" style="display:none;margin-top:12px;color:#f5b400;"></p>
+</section>
+<script>
+document.getElementById('showrunner-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = new FormData(form);
+  const msg = document.getElementById('form-message');
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: data });
+    msg.textContent = 'Thanks — you’re on the list!';
+    msg.style.display = 'block';
+    form.reset();
+  } catch (err) {
+    msg.textContent = 'Something went wrong. Please try again or call the studio phone number';
+    msg.style.display = 'block';
+  }
+});
+</script>
+<section class="article-card" id="story-motion-cta" style="margin:40px 0;padding:28px;border:1px solid #444;border-radius:8px;background:#1a1a1a;">
 <h2 style="margin-top:0;">Let’s put your story in motion.</h2>
 <p>Bring your synopsis, track, or creative brief. We’ll define the deliverables, fee, review milestones, and production schedule before work begins. Start with a no-obligation inquiry.</p>
 <a class="cta" href="https://calendly.com/jeffjones15/storyforge-discovery-call" target="_blank" rel="noopener noreferrer">Book a Free 30-Minute Discovery Call</a>
