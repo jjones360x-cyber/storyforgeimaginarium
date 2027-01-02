@@ -452,7 +452,7 @@ a.affiliate-link:hover {
 }
 </style>
 
-</head>
+<link rel="stylesheet" href="/assets/studio-menu.css"><script defer src="/assets/studio-menu.js"></script></head>
 
 <body>
 
@@ -465,7 +465,7 @@ a.affiliate-link:hover {
     <div class="tools">
       <button type="button" aria-expanded="false" aria-controls="studio-links">Menu ☰</button>
     </div>
-    <nav id="studio-links" hidden aria-label="Main navigation"><a href="/" class="active">Home</a><a href="/ai-showrunner-directors-brief/">The Ai Showrunner</a><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/process.html">Process & Pricing</a><a href="/team/">Meet the Team</a><a href="/process.html" class="login-btn">START A PROJECT</a></nav>
+    <nav id="studio-links" hidden class="sf-menu sf-stack" aria-label="Main navigation"><div class="sf-links" id="sf-list"><a href="/" aria-current="page">Home</a><details><summary>Productions</summary><div class="sf-sub"><a href="/book-to-screen.html">Book to Screen</a><a href="/micro-dramas.html">Micro Dramas</a><a href="/music-videos.html">Music Videos</a><a href="/afterglow-lounge.html">Afterglow Lounge</a></div></details><details><summary>Studio</summary><div class="sf-sub"><a href="/team/">Meet the Team</a><a href="/strategic-partnerships/">Strategic Partnerships</a><a href="/production-pipeline/">Production Pipeline</a><a href="/corporate-capabilities/">Corporate Capabilities</a></div></details><a href="/ai-showrunner-directors-brief/">The AI Showrunner</a><a href="/process.html">Process &amp; Pricing</a><a class="sf-go" href="/process.html">Start a Project</a></div></nav>
   </header>
   <div class="projection">
   <iframe title="Featured film" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
@@ -509,7 +509,7 @@ a.affiliate-link:hover {
     menu.setAttribute('aria-expanded', String(open));
   }
   menu.onclick = () => toggle(links.hidden);
-  document.addEventListener('click', e => { if (!menu.contains(e.target)) toggle(false); });
+  document.addEventListener('click', e => { if (!menu.contains(e.target) && (!links.contains(e.target) || e.target.closest('a'))) toggle(false); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !links.hidden) { toggle(false); menu.focus(); }
   });
